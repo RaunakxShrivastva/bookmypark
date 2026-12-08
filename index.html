@@ -124,6 +124,44 @@
       pointer-events: none;
     }
 
+    /* Night Vault Mode for 3D Stage */
+    .stage-viewport.night-vault {
+      background-color: #0B0F17;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    }
+    .deck-slab.night-vault {
+      background-color: #131A26;
+      border-color: #334155;
+      box-shadow:
+        0 28px 50px -12px rgba(0, 0, 0, 0.7),
+        0 8px 0 0 #0F172A,
+        0 10px 0 0 #020617;
+    }
+    .deck-slab.night-vault .bay-stall {
+      background-color: #192232;
+      border-color: rgba(148, 163, 184, 0.24);
+    }
+    .deck-slab.night-vault .bay-stall.is-available:hover {
+      background-color: #1E293B;
+      border-color: #38BDF8;
+    }
+    .deck-slab.night-vault .drive-lane-bar {
+      background-color: #0E141F;
+      border-color: rgba(148, 163, 184, 0.2);
+      color: #94A3B8;
+    }
+
+    /* Glowing Pathfinding Route */
+    @keyframes pathFlow {
+      to { stroke-dashoffset: -28; }
+    }
+    .pathfinding-line {
+      stroke-dasharray: 8 6;
+      animation: pathFlow 0.85s linear infinite;
+    }
+
     /* Security & Sensors X-Ray Overlay */
     .cctv-cone {
       position: absolute;
@@ -525,8 +563,13 @@
         <a href="#faq" class="opacity-80 hover:opacity-100 transition-opacity">FAQ</a>
       </nav>
 
-      <!-- Right: My Bookings + Book Now -->
+      <!-- Right: Sound FX + My Bookings + Book Now -->
       <div class="flex items-center gap-2.5">
+        <button id="sound-toggle-btn" type="button" title="Toggle UI Sound Effects" class="flex items-center gap-1.5 px-2.5 py-2 rounded-lg border border-current/20 hover:bg-current/5 text-xs font-semibold transition-colors" aria-label="Toggle Sound Effects">
+          <span id="sound-icon">🔇</span>
+          <span class="hidden lg:inline" id="sound-label">Sound Off</span>
+        </button>
+
         <button id="open-bookings-btn" type="button" class="flex items-center gap-2 px-3 py-2 rounded-lg border border-current/20 hover:bg-current/5 text-xs font-semibold transition-colors">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           <span class="hidden sm:inline">My Bookings</span>
@@ -598,6 +641,24 @@
       </div>
     </div>
 
+    <!-- CCTV Telemetry HUD Overlay -->
+    <div class="hidden sm:flex items-center gap-3 absolute top-20 right-5 z-20 pointer-events-none px-3.5 py-2 rounded-xl bg-obsidian/75 backdrop-blur-md border border-white/15 font-mono text-[11px] text-white/80">
+      <span class="flex items-center gap-1.5 text-red-400 font-bold">
+        <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+        REC
+      </span>
+      <span class="text-white/30">|</span>
+      <span>CAM-01 · ENTRY LANE</span>
+      <span class="text-white/30">|</span>
+      <span id="hero-hud-clock" class="text-emerald-400 font-semibold">00:00:00</span>
+    </div>
+
+    <!-- Animated Scroll Cue -->
+    <a href="#book" class="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white/85 hover:text-white text-xs font-medium backdrop-blur-md transition-colors">
+      <span>Scroll to pick your bay</span>
+      <span class="animate-bounce inline-block" aria-hidden="true">↓</span>
+    </a>
+
     <!-- Ambient Video Play/Pause Control -->
     <button id="hero-video-toggle" type="button" class="absolute bottom-5 right-5 z-20 flex items-center gap-2 px-3.5 py-2 rounded-full bg-obsidian/75 hover:bg-obsidian border border-white/15 text-white/80 hover:text-white text-xs font-medium backdrop-blur-md transition-colors">
       <span id="hero-video-dot" class="w-2 h-2 rounded-full bg-emeraldWay"></span>
@@ -625,6 +686,16 @@
         </div>
       </div>
 
+      <!-- Live Hub Activity Strip -->
+      <div class="mb-6 px-4 py-2.5 rounded-xl bg-white border border-hairline flex flex-wrap items-center justify-between gap-2 text-xs shadow-sm">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2 h-2 rounded-full bg-emeraldWay animate-pulse shrink-0"></span>
+          <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-emeraldWay">Live Feed</span>
+          <span id="live-activity-text" class="text-ink font-medium">RJ-14-CK-7210 locked P1 · B03 · 14s ago</span>
+        </div>
+        <span class="font-mono text-[11px] text-muted hidden sm:inline">200ms IoT Sensor Sync</span>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- LEFT (8 cols): 3D Parking Deck -->
         <div class="lg:col-span-8 bg-surface border border-hairline rounded-2xl overflow-hidden shadow-sm flex flex-col">
@@ -648,6 +719,10 @@
                 <button type="button" data-cam="top" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-muted hover:text-ink">Top Map</button>
                 <button type="button" data-cam="low" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-muted hover:text-ink">Low-Angle</button>
               </div>
+              <button id="toggle-night-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-hairline bg-paper text-ink hover:bg-hairline/50 transition-colors flex items-center gap-1.5">
+                <span id="night-btn-icon">🌙</span>
+                <span id="night-btn-label">Night Vault</span>
+              </button>
               <button id="toggle-xray-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-emeraldWay/40 bg-emeraldWay/10 text-emeraldWay hover:bg-emeraldWay hover:text-white transition-colors flex items-center gap-1.5">
                 <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
                 <span>Security &amp; Sensors X-Ray</span>
@@ -679,6 +754,8 @@
 
             <!-- 3D Deck Slab -->
             <div id="deck-slab" class="deck-slab relative bg-[#FAF9F6] border-2 border-ink rounded-2xl p-4 sm:p-5 w-[640px] sm:w-[700px] shrink-0">
+              <!-- Glowing Pathfinding Route Overlay -->
+              <svg id="pathfinding-svg" class="absolute inset-0 w-full h-full pointer-events-none z-20" style="transform: translateZ(16px);"></svg>
               <!-- 4 Corner 360° 4K CCTV Vision Cones -->
               <div class="cctv-cone -top-2 -left-2" style="transform: translateZ(18px) rotate(95deg);"></div>
               <div class="cctv-cone -top-2 -right-2" style="transform: translateZ(18px) rotate(185deg);"></div>
@@ -706,7 +783,7 @@
               <div id="row-B" class="grid grid-cols-6 gap-2"></div>
 
               <!-- Central Drive Lane with Ultrasonic IoT Sensors -->
-              <div class="my-3 py-2 px-4 bg-[#E9E7E0] border-y border-dashed border-ink/20 rounded-lg flex items-center justify-between font-mono text-[10px] font-medium text-muted">
+              <div class="drive-lane-bar my-3 py-2 px-4 bg-[#E9E7E0] border-y border-dashed border-ink/20 rounded-lg flex items-center justify-between font-mono text-[10px] font-medium text-muted">
                 <span class="flex items-center gap-2"><span class="iot-sensor-dot"></span>→ DRIVE LANE</span>
                 <span class="flex items-center gap-2"><span class="iot-sensor-dot"></span>ULTRASONIC IOT SENSORS<span class="iot-sensor-dot"></span></span>
                 <span class="flex items-center gap-2">4K CCTV →<span class="iot-sensor-dot"></span></span>
@@ -1292,6 +1369,39 @@
   </footer>
 
   <!-- =====================================================================
+       7A-0. UPI / INSTANT PAY CHECKOUT PREVIEW MODAL
+  ====================================================================== -->
+  <div id="upi-modal" class="hidden fixed inset-0 z-50 bg-obsidian/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-hairline rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl">
+      <div class="bg-obsidian text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <div class="font-mono text-[10px] tracking-widest text-white/60">INSTANT UPI CHECKOUT</div>
+          <div id="upi-bay-summary" class="font-display font-bold text-sm mt-0.5">P1 · B04 · 1-Day All-Access</div>
+        </div>
+        <button id="close-upi-btn" type="button" class="text-white/70 hover:text-white text-lg leading-none" aria-label="Close">✕</button>
+      </div>
+      <div class="p-5 text-center space-y-4">
+        <div class="inline-flex flex-col items-center p-3 rounded-2xl border border-hairline bg-paper">
+          <div id="upi-qr-box" class="w-32 h-32 bg-white p-2 rounded-xl border border-hairline"></div>
+          <div class="mt-2 font-mono text-[10px] text-muted">bookmypark@upi · Verified Merchant</div>
+        </div>
+        <div>
+          <div class="text-xs text-muted">Amount Payable</div>
+          <div id="upi-amount" class="font-mono font-bold text-3xl text-ink mt-0.5">₹129</div>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 text-[11px] font-semibold text-muted">
+          <div class="py-1.5 rounded-lg bg-paper border border-hairline">GPay</div>
+          <div class="py-1.5 rounded-lg bg-paper border border-hairline">PhonePe</div>
+          <div class="py-1.5 rounded-lg bg-paper border border-hairline">Paytm</div>
+        </div>
+        <button id="upi-confirm-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-emeraldWay hover:bg-emerald-600 text-white font-display font-bold text-sm transition-colors shadow-sm">
+          Confirm Payment &amp; Issue Pass →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
        7A. PERFORATED DIGITAL PASS MODAL
   ====================================================================== -->
   <div id="ticket-modal" class="hidden fixed inset-0 z-50 bg-obsidian/65 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1349,9 +1459,12 @@
           <div id="tk-qr-container" class="w-20 h-20 shrink-0 bg-white border border-hairline p-1 rounded-lg"></div>
         </div>
 
-        <div class="mt-6 grid grid-cols-2 gap-2.5">
+        <div class="mt-6 grid grid-cols-3 gap-2">
           <button id="tk-print-btn" type="button" class="py-2.5 px-3 rounded-xl border border-hairline bg-paper hover:bg-hairline/60 text-xs font-bold text-ink transition-colors">
-            Print Pass
+            Print
+          </button>
+          <button id="tk-share-btn" type="button" class="py-2.5 px-3 rounded-xl border border-brand/30 bg-brand/10 hover:bg-brand hover:text-white text-xs font-bold text-brand transition-colors">
+            Share Pass
           </button>
           <button id="tk-done-btn" type="button" class="py-2.5 px-3 rounded-xl bg-ink hover:bg-ink/90 text-xs font-bold text-white transition-colors">
             Done
@@ -1636,11 +1749,78 @@
         selectedBayId: null,
         cam: { rx: 46, rz: -22, scale: 0.90 },
         xraySecurity: false,
+        nightVault: false,
+        soundEnabled: false,
         addonWash: false,
         addonBollard: false,
         bookedPasses: [],
         heroVClass: 'car',
         pricingVClass: 'car'
+      };
+
+      let pendingBookingDraft = null;
+      let currentTicketPass = null;
+      let audioCtx = null;
+
+      function playSfx(type) {
+        if (!state.soundEnabled) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          if (type === 'select') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+            osc.start(now); osc.stop(now + 0.08);
+          } else if (type === 'lock') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(440, now);
+            osc.frequency.setValueAtTime(660, now + 0.07);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.start(now); osc.stop(now + 0.18);
+          } else if (type === 'gate') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(680, now);
+            osc.frequency.setValueAtTime(920, now + 0.08);
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.start(now); osc.stop(now + 0.22);
+          } else {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(210, now);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            osc.start(now); osc.stop(now + 0.15);
+          }
+        } catch (e) {}
+      }
+
+      const HUB_OCCUPIED_SEEDS = {
+        'Jaipur · Sitapura Hub': {
+          P1: ['A01', 'A03', 'A06', 'B02', 'B05', 'C01', 'C04', 'D03', 'D06'],
+          P2: ['A02', 'A04', 'B01', 'B03', 'B06', 'C02', 'C05', 'D01', 'D04'],
+          P3: ['A01', 'A05', 'B02', 'B04', 'C03', 'C06', 'D02', 'D05']
+        },
+        'Jaipur · Malviya Nagar': {
+          P1: ['A02', 'A04', 'A05', 'B01', 'B04', 'B06', 'C02', 'C05', 'D01', 'D04', 'D05'],
+          P2: ['A01', 'A03', 'A06', 'B02', 'B05', 'C01', 'C03', 'C06', 'D02'],
+          P3: ['A02', 'A03', 'B01', 'B05', 'C01', 'C04', 'D03', 'D06']
+        },
+        'Jaipur · MI Road': {
+          P1: ['A01', 'A02', 'A04', 'A06', 'B01', 'B03', 'B05', 'C02', 'C03', 'C05', 'D02', 'D04', 'D06'],
+          P2: ['A02', 'A05', 'B02', 'B04', 'B06', 'C01', 'C04', 'D01', 'D03', 'D05'],
+          P3: ['A01', 'A04', 'A06', 'B02', 'B03', 'C02', 'C05', 'D01', 'D04']
+        }
       };
 
       const baysData = { P1: [], P2: [], P3: [] };
@@ -1665,10 +1845,11 @@
       }
 
       function initBaysData() {
+        const hubSeeds = HUB_OCCUPIED_SEEDS[state.hub] || HUB_OCCUPIED_SEEDS['Jaipur · Sitapura Hub'];
         const occupiedSeeds = {
-          P1: new Set(['A01', 'A03', 'A06', 'B02', 'B05', 'C01', 'C04', 'D03', 'D06']),
-          P2: new Set(['A02', 'A04', 'B01', 'B03', 'B06', 'C02', 'C05', 'D01', 'D04']),
-          P3: new Set(['A01', 'A05', 'B02', 'B04', 'C03', 'C06', 'D02', 'D05'])
+          P1: new Set(hubSeeds.P1),
+          P2: new Set(hubSeeds.P2),
+          P3: new Set(hubSeeds.P3)
         };
         ['P1', 'P2', 'P3'].forEach((floor, fIdx) => {
           baysData[floor] = [];
@@ -1699,6 +1880,7 @@
         });
 
         state.bookedPasses.forEach((p) => {
+          if (p.hub && p.hub !== state.hub) return;
           const bay = getBayById(p.bayId);
           if (bay) {
             bay.status = 'booked';
@@ -1985,6 +2167,7 @@
               stall.addEventListener('click', () => {
                 state.selectedBayId = bay.id;
                 bookingError.classList.add('hidden');
+                playSfx('select');
                 renderDeck(true);
                 updateConsole();
               });
@@ -1992,6 +2175,41 @@
             rowEl.appendChild(stall);
           });
         });
+        renderPathfindingRoute();
+      }
+
+      function renderPathfindingRoute() {
+        const svg = document.getElementById('pathfinding-svg');
+        if (!svg) return;
+        const bay = getBayById(state.selectedBayId);
+        if (!bay || bay.floor !== state.activeFloor) {
+          svg.innerHTML = '';
+          return;
+        }
+        const slabW = deckSlab.clientWidth || 700;
+        const slabH = deckSlab.clientHeight || 480;
+        svg.setAttribute('viewBox', `0 0 ${slabW} ${slabH}`);
+
+        const laneEl = deckSlab.querySelector('.drive-lane-bar');
+        const laneY = laneEl ? (laneEl.offsetTop + laneEl.offsetHeight / 2) : slabH * 0.52;
+        const entryX = 88;
+        const entryY = 26;
+
+        const col = parseInt(bay.code.slice(1), 10) - 1;
+        const rowEl = document.getElementById(`row-${bay.row}`);
+        const targetBtn = rowEl ? rowEl.children[col] : null;
+        if (!targetBtn) { svg.innerHTML = ''; return; }
+
+        const bayX = rowEl.offsetLeft + targetBtn.offsetLeft + targetBtn.offsetWidth / 2;
+        const bayY = rowEl.offsetTop + targetBtn.offsetTop + targetBtn.offsetHeight / 2;
+
+        const d = `M ${entryX} ${entryY} L ${entryX} ${laneY} L ${bayX} ${laneY} L ${bayX} ${bayY}`;
+        svg.innerHTML = `
+          <path d="${d}" fill="none" stroke="rgba(16, 185, 129, 0.25)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="${d}" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="pathfinding-line"/>
+          <circle cx="${entryX}" cy="${entryY}" r="5" fill="#10B981"/>
+          <circle cx="${bayX}" cy="${bayY}" r="6" fill="#FF5C00" stroke="#FFFFFF" stroke-width="2"/>
+        `;
       }
 
       function showTooltip(bay, e) {
@@ -2178,22 +2396,50 @@
           startDate, endDate, total
         };
 
+        pendingBookingDraft = { bay, pass };
+        document.getElementById('upi-bay-summary').textContent = `${pass.floor} · ${pass.code} · ${pass.planName}`;
+        document.getElementById('upi-amount').textContent = formatINR(pass.total);
+        document.getElementById('upi-qr-box').innerHTML = generateQRSVG('UPI-' + pass.ref + pass.total);
+        document.getElementById('upi-modal').classList.remove('hidden');
+      });
+
+      function finalizePendingBooking() {
+        if (!pendingBookingDraft) return;
+        const { bay, pass } = pendingBookingDraft;
+        pendingBookingDraft = null;
+        document.getElementById('upi-modal').classList.add('hidden');
+
         bay.status = 'booked';
-        bay.carType = state.vehicleType;
-        bay.carColor = state.vehicleColorHex;
-        bay.bookedPlate = plate;
+        bay.carType = pass.vehicleType;
+        bay.carColor = pass.vehicleColorHex;
+        bay.bookedPlate = pass.plate;
         state.selectedBayId = null;
 
         state.bookedPasses.unshift(pass);
         saveBookings();
+        playSfx('lock');
+        pushActivityEvent(`${pass.plate} locked ${pass.floor} · ${pass.code} · just now`);
         renderDeck(false);
         updateConsole();
         updateBookingsDrawer();
         updateSimQuickChips();
         openTicketModal(pass);
+      }
+
+      document.getElementById('upi-confirm-btn').addEventListener('click', finalizePendingBooking);
+      document.getElementById('close-upi-btn').addEventListener('click', () => {
+        pendingBookingDraft = null;
+        document.getElementById('upi-modal').classList.add('hidden');
+      });
+      document.getElementById('upi-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'upi-modal') {
+          pendingBookingDraft = null;
+          document.getElementById('upi-modal').classList.add('hidden');
+        }
       });
 
       function openTicketModal(p) {
+        currentTicketPass = p;
         document.getElementById('tk-plan-name').textContent = p.planName;
         document.getElementById('tk-bay-id').textContent = `${p.floor} · ${p.code}`;
         document.getElementById('tk-hub-level').textContent = `${p.hub} · ${FLOORS[p.floor].title}`;
@@ -2214,6 +2460,19 @@
       document.getElementById('close-ticket-btn').addEventListener('click', () => document.getElementById('ticket-modal').classList.add('hidden'));
       document.getElementById('tk-done-btn').addEventListener('click', () => document.getElementById('ticket-modal').classList.add('hidden'));
       document.getElementById('tk-print-btn').addEventListener('click', () => window.print());
+      document.getElementById('tk-share-btn').addEventListener('click', async () => {
+        if (!currentTicketPass) return;
+        const text = `BOOKMYPARK Pass ${currentTicketPass.ref} | ${currentTicketPass.hub} | Bay ${currentTicketPass.floor}·${currentTicketPass.code} | Plate: ${currentTicketPass.plate} | Backup PIN: ${currentTicketPass.pin}`;
+        if (navigator.share) {
+          try { await navigator.share({ title: 'BOOKMYPARK Digital Pass', text }); return; } catch (e) {}
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+          const btn = document.getElementById('tk-share-btn');
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = 'Share Pass'; }, 1800);
+        } catch (e) {}
+      });
       document.getElementById('ticket-modal').addEventListener('click', (e) => {
         if (e.target.id === 'ticket-modal') document.getElementById('ticket-modal').classList.add('hidden');
       });
@@ -2281,6 +2540,8 @@
       });
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+          pendingBookingDraft = null;
+          document.getElementById('upi-modal').classList.add('hidden');
           document.getElementById('ticket-modal').classList.add('hidden');
           document.getElementById('bookings-drawer-overlay').classList.add('hidden');
         }
@@ -2345,6 +2606,7 @@
           scanLine.classList.add('hidden');
           const match = state.bookedPasses.find((p) => p.plate === plate);
           if (match) {
+            playSfx('gate');
             speed.textContent = 'VERIFIED IN 0.38s';
             arm.classList.add('open');
             light.className = 'w-3 h-3 rounded-full bg-emeraldWay transition-colors';
@@ -2354,6 +2616,7 @@
             ledText.textContent = `ACCESS GRANTED · PROCEED TO ${match.floor} · BAY ${match.code}`;
             log.textContent = `> Pass ${match.ref} verified. Barrier lifted & bay bollard lowered.`;
           } else {
+            playSfx('error');
             speed.textContent = 'ACCESS DENIED';
             arm.classList.remove('open');
             light.className = 'w-3 h-3 rounded-full bg-danger transition-colors';
@@ -2369,9 +2632,44 @@
       /* -------------------------------------------------------------------
          9. EVENT WIRING & INITIALIZATION
       ------------------------------------------------------------------- */
+      const ACTIVITY_EVENTS = [
+        'RJ-14-CK-7210 locked P1 · B03 · 14s ago',
+        'RJ-14-EV-0091 started 22kW charge at P3 · A04 · 32s ago',
+        'RJ-14-SL-5518 entered Lane 01 via ANPR (0.38s) · 1m ago',
+        'RJ-14-MK-3304 ordered Waterless Eco Wash at P2 · A03 · 2m ago'
+      ];
+      let activityIdx = 0;
+
+      function pushActivityEvent(msg) {
+        ACTIVITY_EVENTS.unshift(msg);
+        if (ACTIVITY_EVENTS.length > 8) ACTIVITY_EVENTS.pop();
+        activityIdx = 0;
+        const el = document.getElementById('live-activity-text');
+        if (el) el.textContent = msg;
+      }
+
+      function updateHudClock() {
+        const el = document.getElementById('hero-hud-clock');
+        if (!el) return;
+        const now = new Date();
+        el.textContent = now.toLocaleTimeString('en-IN', { hour12: false });
+      }
+
+      document.getElementById('sound-toggle-btn').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+        document.getElementById('sound-label').textContent = state.soundEnabled ? 'Sound On' : 'Sound Off';
+        if (state.soundEnabled) playSfx('select');
+      });
+
       document.getElementById('hub-selector').addEventListener('change', (e) => {
         state.hub = e.target.value;
+        state.selectedBayId = null;
         document.getElementById('hero-hub-name').textContent = state.hub;
+        initBaysData();
+        renderDeck(false);
+        updateConsole();
+        pushActivityEvent(`Switched live telemetry to ${state.hub}`);
       });
 
       document.querySelectorAll('.hero-vclass-btn').forEach((btn) => {
@@ -2412,6 +2710,18 @@
       document.getElementById('zoom-in-btn').addEventListener('click', () => { state.cam.scale = Math.min(1.15, +(state.cam.scale + 0.08).toFixed(2)); applyCameraTransform(); });
       document.getElementById('zoom-out-btn').addEventListener('click', () => { state.cam.scale = Math.max(0.65, +(state.cam.scale - 0.08).toFixed(2)); applyCameraTransform(); });
       document.getElementById('reset-cam-btn').addEventListener('click', () => setCameraPreset('iso'));
+
+      document.getElementById('toggle-night-btn').addEventListener('click', (e) => {
+        state.nightVault = !state.nightVault;
+        stageViewport.classList.toggle('night-vault', state.nightVault);
+        deckSlab.classList.toggle('night-vault', state.nightVault);
+        document.getElementById('night-btn-icon').textContent = state.nightVault ? '☀️' : '🌙';
+        document.getElementById('night-btn-label').textContent = state.nightVault ? 'Day View' : 'Night Vault';
+        e.currentTarget.className = state.nightVault
+          ? 'px-3 py-1.5 rounded-xl text-xs font-semibold border border-ink bg-ink text-white transition-colors flex items-center gap-1.5'
+          : 'px-3 py-1.5 rounded-xl text-xs font-semibold border border-hairline bg-paper text-ink hover:bg-hairline/50 transition-colors flex items-center gap-1.5';
+        playSfx('select');
+      });
 
       document.getElementById('toggle-xray-btn').addEventListener('click', (e) => {
         state.xraySecurity = !state.xraySecurity;
@@ -2530,6 +2840,13 @@
         updateBookingsDrawer();
         updateSimQuickChips();
         updateAndDrawHeroGarage();
+        updateHudClock();
+        setInterval(updateHudClock, 1000);
+        setInterval(() => {
+          activityIdx = (activityIdx + 1) % ACTIVITY_EVENTS.length;
+          const el = document.getElementById('live-activity-text');
+          if (el) el.textContent = ACTIVITY_EVENTS[activityIdx];
+        }, 4500);
       });
     })();
   </script>
