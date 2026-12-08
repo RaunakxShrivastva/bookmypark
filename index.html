@@ -561,19 +561,25 @@
       </div>
 
       <!-- Center: Navigation Links -->
-      <nav class="hidden md:flex items-center gap-7 text-sm font-medium">
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium">
         <a href="#book" class="opacity-80 hover:opacity-100 transition-opacity">Book Slot</a>
         <a href="#pricing" class="opacity-80 hover:opacity-100 transition-opacity">Pricing</a>
         <a href="#what-we-offer" class="opacity-80 hover:opacity-100 transition-opacity">What We Offer</a>
         <a href="#gate" class="opacity-80 hover:opacity-100 transition-opacity">Gate Check-In</a>
+        <a href="#account" class="opacity-80 hover:opacity-100 transition-opacity">Account</a>
         <a href="#faq" class="opacity-80 hover:opacity-100 transition-opacity">FAQ</a>
       </nav>
 
-      <!-- Right: Sound FX + My Bookings + Book Now -->
-      <div class="flex items-center gap-2.5">
+      <!-- Right: Sound FX + Account + My Bookings + Book Now -->
+      <div class="flex items-center gap-2">
         <button id="sound-toggle-btn" type="button" title="Toggle UI Sound Effects" class="flex items-center gap-1.5 px-2.5 py-2 rounded-lg border border-current/20 hover:bg-current/5 text-xs font-semibold transition-colors" aria-label="Toggle Sound Effects">
           <span id="sound-icon">🔇</span>
-          <span class="hidden lg:inline" id="sound-label">Sound Off</span>
+          <span class="hidden xl:inline" id="sound-label">Sound Off</span>
+        </button>
+
+        <button id="nav-auth-btn" type="button" class="flex items-center gap-2 px-3 py-2 rounded-lg border border-current/20 hover:bg-current/5 text-xs font-semibold transition-colors">
+          <span id="nav-auth-avatar" class="w-4 h-4 rounded-full bg-white text-ink flex items-center justify-center text-[10px] font-bold overflow-hidden">G</span>
+          <span id="nav-auth-label" class="hidden sm:inline">Sign In</span>
         </button>
 
         <button id="open-bookings-btn" type="button" class="flex items-center gap-2 px-3 py-2 rounded-lg border border-current/20 hover:bg-current/5 text-xs font-semibold transition-colors">
@@ -1254,6 +1260,147 @@
     </section>
 
     <!-- =====================================================================
+         6B. USER ACCOUNT & GOOGLE SIGN-IN / SIGN-UP SECTION (#account)
+    ====================================================================== -->
+    <section id="account" class="border-t border-hairline bg-paper py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- SIGNED-OUT VIEW -->
+        <div id="account-logged-out" class="bg-white border border-hairline rounded-3xl p-6 sm:p-10 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-brand">Driver Account &amp; Pass Vault</span>
+            <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-ink tracking-tight">
+              Sign in to view your bookings, passes &amp; vehicles
+            </h2>
+            <p class="text-sm text-muted max-w-xl leading-relaxed">
+              Create your BOOKMYPARK driver account or sign in with Google to access all your active bay reservations, QR passes, saved license plates, and total parking spend in one dashboard.
+            </p>
+            <div class="flex flex-wrap gap-4 pt-2 text-xs text-ink font-medium">
+              <span class="flex items-center gap-1.5"><span class="text-emeraldWay font-bold">✓</span> Synced Digital Passes</span>
+              <span class="flex items-center gap-1.5"><span class="text-emeraldWay font-bold">✓</span> 1-Tap Saved Vehicles</span>
+              <span class="flex items-center gap-1.5"><span class="text-emeraldWay font-bold">✓</span> Spend &amp; ANPR History</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-paper border border-hairline rounded-2xl p-6 space-y-3.5">
+            <div class="text-center mb-2">
+              <div class="font-display font-bold text-base text-ink">Welcome to BOOKMYPARK</div>
+              <div class="text-xs text-muted mt-0.5">Sign in or create a new driver account</div>
+            </div>
+
+            <button id="account-google-signin-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-gray-50 border border-hairline text-ink font-semibold text-sm flex items-center justify-center gap-3 shadow-sm transition-colors">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.11-2.96l-3.88-3.05c-1.08.72-2.46 1.15-4.23 1.15-3.25 0-6-2.19-6.98-5.14H1.01v3.14C3.03 21.15 7.21 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.02 14c-.25-.72-.39-1.49-.39-2.29s.14-1.57.39-2.29V6.28H1.01C.37 7.55 0 8.98 0 10.5s.37 2.95 1.01 4.22L5.02 14z"/>
+                <path fill="#EA4335" d="M12 4.75c1.79 0 3.4.62 4.67 1.83l3.5-3.5C18.08 1.19 15.3 0 12 0 7.21 0 3.03 2.85 1.01 6.86l4.01 3.14c.98-2.95 3.73-5.25 6.98-5.25z"/>
+              </svg>
+              <span>Continue with Google</span>
+            </button>
+
+            <div class="relative flex items-center py-1">
+              <div class="flex-grow border-t border-hairline"></div>
+              <span class="shrink mx-3 text-[10px] font-mono uppercase text-muted">or</span>
+              <div class="flex-grow border-t border-hairline"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button id="account-open-signin-btn" type="button" class="py-2.5 px-3 rounded-xl bg-ink hover:bg-ink/90 text-white text-xs font-bold transition-colors">
+                Sign In
+              </button>
+              <button id="account-open-signup-btn" type="button" class="py-2.5 px-3 rounded-xl border border-ink bg-white hover:bg-ink hover:text-white text-ink text-xs font-bold transition-colors">
+                Sign Up
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIGNED-IN DASHBOARD VIEW -->
+        <div id="account-logged-in" class="hidden space-y-6">
+          <!-- Profile Header -->
+          <div class="bg-white border border-hairline rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+            <div class="flex items-center gap-4">
+              <div id="acc-avatar" class="w-14 h-14 rounded-2xl bg-brand text-white font-display font-extrabold text-xl flex items-center justify-center shrink-0 overflow-hidden">
+                R
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 id="acc-name" class="font-display font-extrabold text-xl text-ink">Raunak Shrivastva</h2>
+                  <span id="acc-provider-badge" class="px-2 py-0.5 rounded-md bg-emeraldWay/15 text-emeraldWay font-mono text-[10px] font-bold">GOOGLE VERIFIED</span>
+                </div>
+                <div id="acc-email" class="text-xs text-muted font-mono mt-0.5">raunak@gmail.com</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <a href="#book" class="px-4 py-2 rounded-xl bg-brand hover:bg-brandDark text-white text-xs font-bold transition-colors">
+                + New Booking
+              </a>
+              <button id="acc-signout-btn" type="button" class="px-4 py-2 rounded-xl border border-hairline bg-paper hover:bg-danger/10 hover:text-danger hover:border-danger/30 text-xs font-semibold text-ink transition-colors">
+                Sign Out
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Stats Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white border border-hairline rounded-2xl p-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-muted">Active Bookings</div>
+              <div id="acc-stat-bookings" class="font-mono font-bold text-2xl text-ink mt-1">0</div>
+            </div>
+            <div class="bg-white border border-hairline rounded-2xl p-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-muted">Total Spent</div>
+              <div id="acc-stat-spent" class="font-mono font-bold text-2xl text-ink mt-1">₹0</div>
+            </div>
+            <div class="bg-white border border-hairline rounded-2xl p-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-muted">Saved Vehicles</div>
+              <div id="acc-stat-vehicles" class="font-mono font-bold text-2xl text-ink mt-1">1</div>
+            </div>
+            <div class="bg-white border border-hairline rounded-2xl p-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-muted">Active Hub</div>
+              <div id="acc-stat-hub" class="font-display font-bold text-sm text-ink mt-2 truncate">Jaipur · Sitapura Hub</div>
+            </div>
+          </div>
+
+          <!-- Saved Vehicles + Bookings List -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Saved Vehicles (5 cols) -->
+            <div class="lg:col-span-5 bg-white border border-hairline rounded-2xl p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-display font-bold text-base text-ink">My Saved Vehicles</h3>
+                  <span class="font-mono text-[10px] text-muted">ANPR READY</span>
+                </div>
+                <div id="acc-vehicles-list" class="space-y-2.5"></div>
+              </div>
+
+              <form id="acc-add-vehicle-form" class="pt-3 border-t border-hairline space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-muted">Add Vehicle Plate</div>
+                <div class="flex gap-2">
+                  <input id="acc-new-plate" type="text" required maxlength="16" placeholder="RJ-14-AB-1234" class="flex-1 px-3 py-2 rounded-xl border border-hairline bg-paper font-mono text-xs font-bold uppercase text-ink focus:outline-none focus:border-ink" />
+                  <select id="acc-new-vtype" class="px-2.5 py-2 rounded-xl border border-hairline bg-paper text-xs font-semibold text-ink focus:outline-none">
+                    <option value="sedan">Sedan</option>
+                    <option value="suv">SUV</option>
+                    <option value="ev">EV</option>
+                    <option value="bike">Bike</option>
+                  </select>
+                  <button type="submit" class="px-3.5 py-2 rounded-xl bg-ink text-white text-xs font-bold hover:bg-ink/90 transition-colors">Add</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Account Bookings & Passes (7 cols) -->
+            <div class="lg:col-span-7 bg-white border border-hairline rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display font-bold text-base text-ink">Your Bookings &amp; Digital Passes</h3>
+                <span class="font-mono text-[10px] text-emeraldWay font-bold">LIVE SYNCED</span>
+              </div>
+              <div id="acc-bookings-list" class="space-y-3 max-h-[340px] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
          7. FAQ ACCORDION (#faq)
     ====================================================================== -->
     <section id="faq" class="border-t border-hairline bg-paper py-16 sm:py-20">
@@ -1395,6 +1542,7 @@
             <li><a href="#pricing" class="hover:text-white transition-colors">Pricing</a></li>
             <li><a href="#what-we-offer" class="hover:text-white transition-colors">What We Offer</a></li>
             <li><a href="#gate" class="hover:text-white transition-colors">ANPR Gate Check-In</a></li>
+            <li><a href="#account" class="hover:text-white transition-colors">Driver Account</a></li>
             <li><a href="#faq" class="hover:text-white transition-colors">FAQ</a></li>
           </ul>
         </div>
@@ -1418,6 +1566,81 @@
       </div>
     </div>
   </footer>
+
+  <!-- =====================================================================
+       7A-00. GOOGLE SIGN-IN / SIGN-UP MODAL
+  ====================================================================== -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-obsidian/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-hairline rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+      <div class="bg-obsidian text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <div class="font-mono text-[10px] tracking-widest text-white/60">BOOKMYPARK ACCOUNT</div>
+          <div id="auth-modal-title" class="font-display font-bold text-base mt-0.5">Sign in to your account</div>
+        </div>
+        <button id="close-auth-btn" type="button" class="text-white/70 hover:text-white text-lg leading-none" aria-label="Close">✕</button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <!-- Mode Switcher (Sign In / Sign Up) -->
+        <div class="grid grid-cols-2 bg-paper p-1 rounded-xl border border-hairline">
+          <button id="auth-tab-signin" type="button" class="py-2 rounded-lg text-xs font-bold bg-ink text-white transition-colors">Sign In</button>
+          <button id="auth-tab-signup" type="button" class="py-2 rounded-lg text-xs font-bold text-muted hover:text-ink transition-colors">Sign Up</button>
+        </div>
+
+        <!-- Google Sign-In / Sign-Up Button -->
+        <button id="modal-google-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-gray-50 border border-hairline text-ink font-semibold text-sm flex items-center justify-center gap-3 shadow-sm transition-colors">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.11-2.96l-3.88-3.05c-1.08.72-2.46 1.15-4.23 1.15-3.25 0-6-2.19-6.98-5.14H1.01v3.14C3.03 21.15 7.21 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.02 14c-.25-.72-.39-1.49-.39-2.29s.14-1.57.39-2.29V6.28H1.01C.37 7.55 0 8.98 0 10.5s.37 2.95 1.01 4.22L5.02 14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.79 0 3.4.62 4.67 1.83l3.5-3.5C18.08 1.19 15.3 0 12 0 7.21 0 3.03 2.85 1.01 6.86l4.01 3.14c.98-2.95 3.73-5.25 6.98-5.25z"/>
+          </svg>
+          <span id="modal-google-label">Continue with Google</span>
+        </button>
+
+        <!-- Google Account Picker Panel (shown when Google button clicked) -->
+        <div id="google-picker-panel" class="hidden p-3.5 rounded-xl bg-paper border border-hairline space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-ink">Choose Google Account</span>
+            <span class="font-mono text-[10px] text-emeraldWay">accounts.google.com</span>
+          </div>
+          <div id="google-saved-accounts" class="space-y-1.5"></div>
+          <form id="google-custom-form" class="pt-2 border-t border-hairline space-y-2">
+            <input id="google-name-input" type="text" required placeholder="Your Full Name (e.g. Raunak Shrivastva)" class="w-full px-3 py-2 rounded-lg border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
+            <input id="google-email-input" type="email" required placeholder="yourname@gmail.com" class="w-full px-3 py-2 rounded-lg border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
+            <button type="submit" class="w-full py-2 rounded-lg bg-[#1A73E8] hover:bg-[#1557B0] text-white text-xs font-bold transition-colors">
+              Sign in with this Google Account
+            </button>
+          </form>
+        </div>
+
+        <div class="relative flex items-center py-0.5">
+          <div class="flex-grow border-t border-hairline"></div>
+          <span class="shrink mx-3 text-[10px] font-mono uppercase text-muted">or with email</span>
+          <div class="flex-grow border-t border-hairline"></div>
+        </div>
+
+        <!-- Standard Email Form -->
+        <form id="email-auth-form" class="space-y-3">
+          <div id="auth-name-wrap" class="hidden">
+            <label for="auth-name-input" class="block text-[11px] font-bold uppercase tracking-wider text-muted mb-1">Full Name</label>
+            <input id="auth-name-input" type="text" placeholder="Raunak Shrivastva" class="w-full px-3 py-2 rounded-xl border border-hairline bg-paper text-xs text-ink focus:outline-none focus:border-ink" />
+          </div>
+          <div>
+            <label for="auth-email-input" class="block text-[11px] font-bold uppercase tracking-wider text-muted mb-1">Email Address</label>
+            <input id="auth-email-input" type="email" required placeholder="driver@bookmypark.in" class="w-full px-3 py-2 rounded-xl border border-hairline bg-paper text-xs text-ink focus:outline-none focus:border-ink" />
+          </div>
+          <div>
+            <label for="auth-pass-input" class="block text-[11px] font-bold uppercase tracking-wider text-muted mb-1">Password</label>
+            <input id="auth-pass-input" type="password" required minlength="4" placeholder="••••••••" class="w-full px-3 py-2 rounded-xl border border-hairline bg-paper text-xs text-ink focus:outline-none focus:border-ink" />
+          </div>
+          <button id="auth-submit-btn" type="submit" class="w-full py-2.5 px-4 rounded-xl bg-brand hover:bg-brandDark text-white font-display font-bold text-xs transition-colors">
+            Sign In to BOOKMYPARK
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
 
   <!-- =====================================================================
        7A-0. UPI / INSTANT PAY CHECKOUT PREVIEW MODAL
@@ -2535,6 +2758,7 @@
         updateConsole();
         updateBookingsDrawer();
         updateSimQuickChips();
+        renderAccountUI();
         openTicketModal(pass);
       }
 
@@ -2600,6 +2824,7 @@
         updateConsole();
         updateBookingsDrawer();
         updateSimQuickChips();
+        renderAccountUI();
       }
 
       function updateBookingsDrawer() {
@@ -2653,6 +2878,7 @@
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           pendingBookingDraft = null;
+          document.getElementById('auth-modal').classList.add('hidden');
           document.getElementById('upi-modal').classList.add('hidden');
           document.getElementById('ticket-modal').classList.add('hidden');
           document.getElementById('bookings-drawer-overlay').classList.add('hidden');
@@ -2781,6 +3007,7 @@
         initBaysData();
         renderDeck(false);
         updateConsole();
+        renderAccountUI();
         pushActivityEvent(`Switched live telemetry to ${state.hub}`);
       });
 
@@ -2942,8 +3169,268 @@
         });
       });
 
+      /* -------------------------------------------------------------------
+         10. USER ACCOUNT, GOOGLE SIGN-IN / SIGN-UP & SAVED VEHICLES
+      ------------------------------------------------------------------- */
+      const USER_STORAGE_KEY = 'bookmypark_user_v1';
+      const VEHICLES_STORAGE_KEY = 'bookmypark_vehicles_v1';
+      const GOOGLE_HISTORY_KEY = 'bookmypark_google_accounts_v1';
+
+      let currentUser = null;
+      let savedVehicles = [{ plate: 'RJ-14-CX-4821', type: 'sedan' }];
+      let authMode = 'signin';
+
+      function loadAuthAndVehicles() {
+        try {
+          const u = localStorage.getItem(USER_STORAGE_KEY);
+          if (u) currentUser = JSON.parse(u);
+          const v = localStorage.getItem(VEHICLES_STORAGE_KEY);
+          if (v) savedVehicles = JSON.parse(v) || savedVehicles;
+        } catch (e) {}
+      }
+
+      function saveUser(u) {
+        currentUser = u;
+        try {
+          if (u) localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(u));
+          else localStorage.removeItem(USER_STORAGE_KEY);
+        } catch (e) {}
+      }
+
+      function saveVehiclesList() {
+        try { localStorage.setItem(VEHICLES_STORAGE_KEY, JSON.stringify(savedVehicles)); } catch (e) {}
+      }
+
+      function getSavedGoogleAccounts() {
+        try {
+          const raw = localStorage.getItem(GOOGLE_HISTORY_KEY);
+          if (raw) return JSON.parse(raw) || [];
+        } catch (e) {}
+        return [
+          { name: 'Raunak Shrivastva', email: 'raunakxshrivastva@gmail.com' }
+        ];
+      }
+
+      function rememberGoogleAccount(name, email) {
+        try {
+          const list = getSavedGoogleAccounts().filter((a) => a.email !== email);
+          list.unshift({ name, email });
+          localStorage.setItem(GOOGLE_HISTORY_KEY, JSON.stringify(list.slice(0, 4)));
+        } catch (e) {}
+      }
+
+      function completeSignIn(name, email, provider) {
+        const cleanName = (name || email.split('@')[0] || 'Driver').trim();
+        const cleanEmail = email.trim().toLowerCase();
+        saveUser({ name: cleanName, email: cleanEmail, provider });
+        if (provider === 'google') rememberGoogleAccount(cleanName, cleanEmail);
+        document.getElementById('auth-modal').classList.add('hidden');
+        document.getElementById('google-picker-panel').classList.add('hidden');
+        playSfx('lock');
+        renderAccountUI();
+        document.getElementById('account').scrollIntoView({ behavior: 'smooth' });
+      }
+
+      function openAuthModal(mode = 'signin', showGooglePicker = false) {
+        authMode = mode;
+        const isSignup = mode === 'signup';
+        document.getElementById('auth-modal-title').textContent = isSignup ? 'Create your BOOKMYPARK account' : 'Sign in to your account';
+        document.getElementById('modal-google-label').textContent = isSignup ? 'Sign up with Google' : 'Continue with Google';
+        document.getElementById('auth-submit-btn').textContent = isSignup ? 'Create Account' : 'Sign In to BOOKMYPARK';
+        document.getElementById('auth-name-wrap').classList.toggle('hidden', !isSignup);
+        document.getElementById('auth-tab-signin').className = !isSignup
+          ? 'py-2 rounded-lg text-xs font-bold bg-ink text-white transition-colors'
+          : 'py-2 rounded-lg text-xs font-bold text-muted hover:text-ink transition-colors';
+        document.getElementById('auth-tab-signup').className = isSignup
+          ? 'py-2 rounded-lg text-xs font-bold bg-ink text-white transition-colors'
+          : 'py-2 rounded-lg text-xs font-bold text-muted hover:text-ink transition-colors';
+
+        const picker = document.getElementById('google-picker-panel');
+        picker.classList.toggle('hidden', !showGooglePicker);
+        if (showGooglePicker) renderGoogleSavedAccounts();
+        document.getElementById('auth-modal').classList.remove('hidden');
+      }
+
+      function renderGoogleSavedAccounts() {
+        const container = document.getElementById('google-saved-accounts');
+        const list = getSavedGoogleAccounts();
+        container.innerHTML = '';
+        list.forEach((acc) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full flex items-center gap-3 p-2.5 rounded-xl bg-white border border-hairline hover:border-[#1A73E8] text-left transition-colors';
+          btn.innerHTML = `
+            <span class="w-8 h-8 rounded-full bg-[#1A73E8] text-white font-bold text-xs flex items-center justify-center shrink-0">${acc.name.charAt(0).toUpperCase()}</span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-xs font-bold text-ink truncate">${acc.name}</span>
+              <span class="block text-[11px] font-mono text-muted truncate">${acc.email}</span>
+            </span>
+            <span class="text-[10px] font-bold text-[#1A73E8]">Use →</span>
+          `;
+          btn.addEventListener('click', () => completeSignIn(acc.name, acc.email, 'google'));
+          container.appendChild(btn);
+        });
+      }
+
+      function renderAccountUI() {
+        const navAvatar = document.getElementById('nav-auth-avatar');
+        const navLabel = document.getElementById('nav-auth-label');
+        const outEl = document.getElementById('account-logged-out');
+        const inEl = document.getElementById('account-logged-in');
+
+        if (!currentUser) {
+          navAvatar.textContent = 'G';
+          navAvatar.className = 'w-4 h-4 rounded-full bg-white text-ink flex items-center justify-center text-[10px] font-bold';
+          navLabel.textContent = 'Sign In';
+          outEl.classList.remove('hidden');
+          inEl.classList.add('hidden');
+          return;
+        }
+
+        const initial = currentUser.name.charAt(0).toUpperCase();
+        navAvatar.textContent = initial;
+        navAvatar.className = 'w-5 h-5 rounded-full bg-brand text-white flex items-center justify-center text-[10px] font-bold';
+        navLabel.textContent = currentUser.name.split(' ')[0];
+
+        outEl.classList.add('hidden');
+        inEl.classList.remove('hidden');
+
+        document.getElementById('acc-avatar').textContent = initial;
+        document.getElementById('acc-name').textContent = currentUser.name;
+        document.getElementById('acc-email').textContent = currentUser.email;
+        document.getElementById('acc-provider-badge').textContent = currentUser.provider === 'google' ? 'GOOGLE VERIFIED' : 'EMAIL ACCOUNT';
+
+        const totalSpent = state.bookedPasses.reduce((sum, p) => sum + (Number(p.total) || 0), 0);
+        document.getElementById('acc-stat-bookings').textContent = state.bookedPasses.length;
+        document.getElementById('acc-stat-spent').textContent = formatINR(totalSpent);
+        document.getElementById('acc-stat-vehicles').textContent = savedVehicles.length;
+        document.getElementById('acc-stat-hub').textContent = state.hub;
+
+        // Render saved vehicles
+        const vList = document.getElementById('acc-vehicles-list');
+        vList.innerHTML = '';
+        savedVehicles.forEach((v, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between p-3 rounded-xl bg-paper border border-hairline';
+          row.innerHTML = `
+            <div>
+              <div class="font-mono font-bold text-xs text-ink">${v.plate}</div>
+              <div class="text-[11px] text-muted uppercase">${v.type}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" class="use-v-btn px-2.5 py-1 rounded-lg bg-ink text-white text-[10px] font-bold">Use Plate</button>
+              ${savedVehicles.length > 1 ? '<button type="button" class="del-v-btn px-2 py-1 rounded-lg border border-hairline text-[10px] text-muted hover:text-danger">✕</button>' : ''}
+            </div>
+          `;
+          row.querySelector('.use-v-btn').addEventListener('click', () => {
+            plateInput.value = v.plate;
+            state.vehicleType = v.type;
+            updateConsole();
+            renderDeck(false);
+            document.getElementById('book').scrollIntoView({ behavior: 'smooth' });
+          });
+          const delBtn = row.querySelector('.del-v-btn');
+          if (delBtn) {
+            delBtn.addEventListener('click', () => {
+              savedVehicles.splice(idx, 1);
+              saveVehiclesList();
+              renderAccountUI();
+            });
+          }
+          vList.appendChild(row);
+        });
+
+        // Render account bookings
+        const bList = document.getElementById('acc-bookings-list');
+        if (state.bookedPasses.length === 0) {
+          bList.innerHTML = `
+            <div class="text-center py-10 px-4 border border-dashed border-hairline rounded-xl bg-paper/60">
+              <div class="font-display font-semibold text-sm text-ink">No bookings in your account yet</div>
+              <div class="text-xs text-muted mt-1">Pick a bay in the 3D theater above to lock your first spot.</div>
+            </div>
+          `;
+          return;
+        }
+        bList.innerHTML = '';
+        state.bookedPasses.forEach((p) => {
+          const item = document.createElement('div');
+          item.className = 'p-3.5 rounded-xl border border-hairline bg-paper/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+          item.innerHTML = `
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-mono font-bold text-sm text-ink">${p.floor} · ${p.code}</span>
+                <span class="px-2 py-0.5 rounded bg-emeraldWay/15 text-emeraldWay font-mono text-[10px] font-bold">${p.ref}</span>
+                <span class="font-mono text-xs font-bold text-ink">${formatINR(p.total)}</span>
+              </div>
+              <div class="text-xs text-muted mt-1">${p.hub} · ${p.planName} · <strong class="font-mono text-ink">${p.plate}</strong></div>
+              <div class="font-mono text-[10px] text-muted mt-0.5">${p.startDate} → ${p.endDate}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" class="acc-view-btn px-2.5 py-1.5 rounded-lg border border-hairline bg-white hover:bg-hairline/50 text-[11px] font-semibold text-ink">Pass</button>
+              <button type="button" class="acc-loc-btn px-2.5 py-1.5 rounded-lg bg-ink text-white text-[11px] font-semibold">Locate</button>
+              <button type="button" class="acc-rel-btn px-2.5 py-1.5 rounded-lg border border-danger/30 text-danger hover:bg-danger hover:text-white text-[11px] font-semibold transition-colors">Release</button>
+            </div>
+          `;
+          item.querySelector('.acc-view-btn').addEventListener('click', () => openTicketModal(p));
+          item.querySelector('.acc-loc-btn').addEventListener('click', () => {
+            document.querySelector(`.floor-btn[data-floor="${p.floor}"]`).click();
+            document.getElementById('book').scrollIntoView({ behavior: 'smooth' });
+          });
+          item.querySelector('.acc-rel-btn').addEventListener('click', () => releaseBooking(p.ref));
+          bList.appendChild(item);
+        });
+      }
+
+      document.getElementById('nav-auth-btn').addEventListener('click', () => {
+        if (currentUser) document.getElementById('account').scrollIntoView({ behavior: 'smooth' });
+        else openAuthModal('signin', false);
+      });
+      document.getElementById('account-google-signin-btn').addEventListener('click', () => openAuthModal('signin', true));
+      document.getElementById('account-open-signin-btn').addEventListener('click', () => openAuthModal('signin', false));
+      document.getElementById('account-open-signup-btn').addEventListener('click', () => openAuthModal('signup', false));
+      document.getElementById('auth-tab-signin').addEventListener('click', () => openAuthModal('signin', false));
+      document.getElementById('auth-tab-signup').addEventListener('click', () => openAuthModal('signup', false));
+      document.getElementById('modal-google-btn').addEventListener('click', () => {
+        const picker = document.getElementById('google-picker-panel');
+        picker.classList.toggle('hidden');
+        if (!picker.classList.contains('hidden')) renderGoogleSavedAccounts();
+      });
+      document.getElementById('google-custom-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('google-name-input').value;
+        const email = document.getElementById('google-email-input').value;
+        if (email) completeSignIn(name, email, 'google');
+      });
+      document.getElementById('email-auth-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('auth-name-input').value;
+        const email = document.getElementById('auth-email-input').value;
+        if (email) completeSignIn(name, email, 'email');
+      });
+      document.getElementById('close-auth-btn').addEventListener('click', () => document.getElementById('auth-modal').classList.add('hidden'));
+      document.getElementById('auth-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'auth-modal') document.getElementById('auth-modal').classList.add('hidden');
+      });
+      document.getElementById('acc-signout-btn').addEventListener('click', () => {
+        saveUser(null);
+        renderAccountUI();
+      });
+      document.getElementById('acc-add-vehicle-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const plate = document.getElementById('acc-new-plate').value.trim().toUpperCase();
+        const type = document.getElementById('acc-new-vtype').value;
+        if (plate.length < 4) return;
+        if (!savedVehicles.some((v) => v.plate === plate)) {
+          savedVehicles.unshift({ plate, type });
+          saveVehiclesList();
+        }
+        document.getElementById('acc-new-plate').value = '';
+        renderAccountUI();
+      });
+
       window.addEventListener('load', () => {
         loadSavedBookings();
+        loadAuthAndVehicles();
         initBaysData();
         startDateInput.value = new Date().toISOString().split('T')[0];
         applyCameraTransform();
@@ -2951,6 +3438,7 @@
         updateConsole();
         updateBookingsDrawer();
         updateSimQuickChips();
+        renderAccountUI();
         updateAndDrawHeroGarage();
         updateHudClock();
         setInterval(updateHudClock, 1000);
