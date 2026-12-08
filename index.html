@@ -1,0 +1,2537 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOOKMYPARK — Smart 3D Parking Web Application</title>
+  <meta name="description" content="Choose your exact parking slot like a movie seat. Protected by hydraulic barricades, 24/7 guards, 4K CCTV & on-bay eco wash across Jaipur." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23FF5C00'/%3E%3Crect x='7' y='7' width='9' height='9' rx='2' fill='none' stroke='%23FFFFFF' stroke-width='2.4'/%3E%3Crect x='20' y='7' width='9' height='9' rx='2' fill='%23FFFFFF'/%3E%3Crect x='7' y='20' width='9' height='9' rx='2' fill='none' stroke='%23FFFFFF' stroke-width='2.4'/%3E%3Crect x='20' y='20' width='9' height='9' rx='2' fill='none' stroke='%23FFFFFF' stroke-width='2.4'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0B0F17',
+            paper: '#F8F8F6',
+            surface: '#FFFFFF',
+            hairline: '#E5E7EB',
+            ink: '#0F172A',
+            muted: '#475569',
+            brand: '#FF5C00',
+            brandDark: '#E04F00',
+            emeraldWay: '#10B981',
+            danger: '#EF4444',
+            cobalt: '#2563EB',
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #F8F8F6;
+      color: #0F172A;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky Navbar Transition */
+    #main-nav {
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+    }
+    #main-nav.nav-over-hero {
+      background-color: rgba(11, 15, 23, 0.72);
+      border-bottom-color: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+    }
+    #main-nav.nav-scrolled {
+      background-color: rgba(255, 255, 255, 0.96);
+      border-bottom-color: #E5E7EB;
+      box-shadow: 0 4px 20px -6px rgba(15, 23, 42, 0.08);
+      color: #0F172A;
+    }
+
+    /* Architectural Drafting Grid for 3D Stage */
+    .drafting-grid {
+      background-color: #EFEFEA;
+      background-image:
+        linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* CSS 3D Perspective Stage */
+    .stage-viewport {
+      perspective: 1450px;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+    .deck-slab {
+      transform-style: preserve-3d;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      box-shadow:
+        0 28px 50px -12px rgba(15, 23, 42, 0.22),
+        0 8px 0 0 #D8D6CE,
+        0 10px 0 0 #0F172A;
+    }
+    .deck-slab.dragging { transition: none; }
+    #row-A, #row-B, #row-C, #row-D { transform-style: preserve-3d; }
+
+    /* Individual Parking Bay Stall */
+    .bay-stall {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease, opacity 0.2s ease;
+    }
+    .bay-stall.is-available:hover {
+      transform: translateZ(7px);
+      border-color: #0F172A;
+      background-color: #FFFFFF;
+      box-shadow: 0 10px 18px -6px rgba(15, 23, 42, 0.16);
+      z-index: 10;
+    }
+    .bay-stall.is-selected {
+      transform: translateZ(10px);
+      border-color: #FF5C00 !important;
+      background-color: rgba(255, 92, 0, 0.08) !important;
+      box-shadow: 0 0 0 2px #FF5C00, 0 14px 24px -8px rgba(255, 92, 0, 0.32);
+      z-index: 15;
+    }
+    .bay-stall.is-booked {
+      border-color: #FF5C00 !important;
+      background-color: rgba(255, 92, 0, 0.06) !important;
+      box-shadow: 0 0 0 1.5px #FF5C00;
+    }
+    .bay-stall.is-dimmed {
+      opacity: 0.24;
+      pointer-events: none;
+    }
+
+    /* Security & Sensors X-Ray Overlay */
+    .cctv-cone {
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(16, 185, 129, 0.3) 0deg, rgba(16, 185, 129, 0.04) 78deg, transparent 84deg);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .deck-slab.xray-active .cctv-cone { opacity: 1; }
+    .iot-sensor-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #10B981;
+    }
+    @keyframes sensorPulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .deck-slab.xray-active .iot-sensor-dot { animation: sensorPulse 1.6s infinite; }
+    .deck-slab.xray-active .xray-highlight {
+      box-shadow: 0 0 0 2px #10B981, 0 0 14px rgba(16, 185, 129, 0.35);
+    }
+    .barricade-stripe {
+      background: repeating-linear-gradient(135deg, #FF5C00, #FF5C00 5px, #0F172A 5px, #0F172A 10px);
+    }
+
+    /* =====================================================================
+       SCULPTED AERODYNAMIC MULTI-SLICE 3D VEHICLES & EV PEDESTALS
+    ====================================================================== */
+    .car-3d-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      pointer-events: none;
+    }
+    .car-3d-stage * { pointer-events: none; }
+
+    .car-3d {
+      position: relative;
+      width: var(--w, 44px);
+      height: var(--l, 74px);
+      transform-style: preserve-3d;
+      transform: rotateZ(var(--rot, 0deg));
+      will-change: transform;
+    }
+    .car-3d.is-preview { opacity: 0.88; }
+
+    /* Soft ambient ground contact shadow */
+    .car-ground-shadow {
+      position: absolute;
+      inset: -4px -5px;
+      border-radius: 16px;
+      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.44) 38%, rgba(15, 23, 42, 0.14) 72%, transparent 100%);
+      transform: translateZ(1px);
+    }
+
+    /* 4 Dark Rounded 3D Tires */
+    .car-tire {
+      position: absolute;
+      width: 6px;
+      height: 15px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #1E293B 0%, #090C12 50%, #1E293B 100%);
+      border: 0.5px solid #334155;
+      transform: translateZ(3px);
+    }
+    .car-tire.fl { top: 10px; left: -2.5px; }
+    .car-tire.fr { top: 10px; right: -2.5px; }
+    .car-tire.rl { bottom: 10px; left: -2.5px; }
+    .car-tire.rr { bottom: 10px; right: -2.5px; }
+
+    /* Protruding Side Wing Mirrors */
+    .car-mirror {
+      position: absolute;
+      top: 23px;
+      width: 5px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--car-mid, #64748B);
+      border: 0.5px solid rgba(15, 23, 42, 0.4);
+      transform: translateZ(11px);
+    }
+    .car-mirror.ml { left: -4px; }
+    .car-mirror.mr { right: -4px; }
+
+    /* Multi-Slice Rounded Lower Chassis */
+    .body-slice {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--br, 14px);
+      transform: translateZ(var(--z, 3px));
+      background: var(--bg);
+      box-shadow: inset 0 0 0 0.6px rgba(15, 23, 42, 0.25);
+    }
+    .body-slice.body-top {
+      overflow: hidden;
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.5), 0 2px 5px rgba(15, 23, 42, 0.22);
+    }
+
+    /* Tapered Raised 3D Cabin Dome */
+    .cabin-slice {
+      position: absolute;
+      left: var(--cab-x, 5px);
+      right: var(--cab-x, 5px);
+      top: var(--cab-top, 16px);
+      bottom: var(--cab-bot, 14px);
+      border-radius: var(--cab-br, 10px);
+      transform: translateZ(var(--z, 12px));
+      background: var(--bg);
+      box-shadow: inset 0 0 0 0.6px rgba(15, 23, 42, 0.35);
+    }
+    .cabin-slice.cabin-crown {
+      overflow: hidden;
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.45), 0 2px 4px rgba(15, 23, 42, 0.28);
+    }
+
+    /* Inline SVG automotive detailing overlays */
+    .car-svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Sleek Slim 3D EV 22kW Charging Pedestal */
+    .ev-pedestal-3d {
+      position: absolute;
+      left: 50%;
+      width: 12px;
+      height: 7px;
+      margin-left: -6px;
+      transform-style: preserve-3d;
+      pointer-events: none;
+    }
+    .ev-pedestal-3d.pos-top { top: 2px; }
+    .ev-pedestal-3d.pos-bottom { bottom: 2px; }
+    .ev-ped-slice {
+      position: absolute;
+      inset: 0;
+      border-radius: 3.5px;
+      background: #272B33;
+      border: 0.5px solid #111317;
+      transform: translateZ(var(--z, 2px));
+    }
+    .ev-ped-cap {
+      position: absolute;
+      inset: 0;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #333842 0%, #16181D 100%);
+      border: 0.8px solid #10B981;
+      transform: translateZ(14px);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ev-ped-cap::after {
+      content: '';
+      width: 5px;
+      height: 2.5px;
+      border-radius: 2px;
+      background: #34D399;
+      box-shadow: 0 0 5px #34D399;
+    }
+
+    @keyframes parkGlideFromBottom {
+      0% { transform: translateY(28px) rotateZ(var(--rot, 0deg)); opacity: 0.35; }
+      100% { transform: translateY(0) rotateZ(var(--rot, 0deg)); opacity: 0.88; }
+    }
+    @keyframes parkGlideFromTop {
+      0% { transform: translateY(-28px) rotateZ(var(--rot, 0deg)); opacity: 0.35; }
+      100% { transform: translateY(0) rotateZ(var(--rot, 0deg)); opacity: 0.88; }
+    }
+    .animate-park-bottom { animation: parkGlideFromBottom 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .animate-park-top { animation: parkGlideFromTop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* Ticket Perforation */
+    .ticket-perforation {
+      position: relative;
+      border-top: 2px dashed #E5E7EB;
+    }
+    .ticket-perforation::before,
+    .ticket-perforation::after {
+      content: '';
+      position: absolute;
+      top: -11px;
+      width: 20px;
+      height: 20px;
+      background-color: rgba(11, 15, 23, 0.65);
+      border-radius: 9999px;
+    }
+    .ticket-perforation::before { left: -34px; }
+    .ticket-perforation::after { right: -34px; }
+
+    /* ANPR Gate Animation */
+    .barrier-arm {
+      transform-origin: 12px 50%;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .barrier-arm.open { transform: rotate(-80deg); }
+    @keyframes scanSweep {
+      0% { top: 8%; opacity: 0.9; }
+      50% { top: 88%; opacity: 1; }
+      100% { top: 8%; opacity: 0.9; }
+    }
+    .scan-line { animation: scanSweep 1.1s ease-in-out infinite; }
+
+    /* Clean Range Slider */
+    input[type="range"].clean-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #E5E7EB;
+      height: 4px;
+      border-radius: 2px;
+      outline: none;
+    }
+    input[type="range"].clean-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: #0F172A;
+      border: 2px solid #FFFFFF;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+    }
+
+    /* FAQ Accordion (Vengeance UI inspired) */
+    .faq-item {
+      border-bottom: 2px solid #F1F5F9;
+      transition: all 300ms ease-in;
+    }
+    .faq-item:last-child {
+      border-bottom: 0;
+    }
+    .faq-item.is-active {
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .faq-trigger {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      width: 100%;
+      min-height: 64px;
+      padding: 18px 48px 18px 56px;
+      position: relative;
+      margin: 0;
+      text-align: left;
+      cursor: pointer;
+      outline: none;
+      border-left: 6px solid #CBD5E1;
+      background-color: transparent;
+      color: #475569;
+      font-size: 16px;
+      font-weight: 500;
+      transition: color 200ms ease, border-color 200ms ease, background-color 200ms ease;
+    }
+    .faq-trigger:hover {
+      border-left-color: #64748B;
+      color: #0F172A;
+      background-color: #F8FAFC;
+    }
+    .faq-item.is-active .faq-trigger {
+      border-left-color: #0F172A;
+      background-color: rgba(241, 245, 249, 0.7);
+      color: #0F172A;
+      font-weight: 600;
+    }
+    .faq-symbol {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      line-height: 1;
+      font-size: 26px;
+      font-weight: 400;
+      color: #94A3B8;
+      transition: all 200ms ease;
+      pointer-events: none;
+    }
+    .faq-item.is-active .faq-symbol {
+      font-size: 34px;
+      color: #0F172A;
+    }
+    .faq-chevron {
+      position: absolute;
+      right: 24px;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      border-top: 3px solid #94A3B8;
+      border-right: 3px solid #94A3B8;
+      transform: translateY(-50%) rotate(133deg);
+      transition: transform 300ms ease-in-out, border-color 200ms ease;
+      pointer-events: none;
+    }
+    .faq-item.is-active .faq-chevron {
+      transform: translateY(-50%) rotate(-44deg);
+      border-color: #0F172A;
+    }
+    .faq-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      width: 100%;
+      border-left: 6px solid #CBD5E1;
+      background-color: transparent;
+      transition: grid-template-rows 300ms ease-in-out, border-color 200ms ease, background-color 200ms ease;
+    }
+    .faq-item.is-active .faq-panel {
+      grid-template-rows: 1fr;
+      border-left-color: #0F172A;
+      background-color: rgba(241, 245, 249, 0.7);
+    }
+    .faq-answer {
+      padding: 8px 24px 24px 56px;
+      font-size: 16px;
+      line-height: 1.65;
+      color: #475569;
+    }
+    @media (min-width: 768px) {
+      .faq-trigger {
+        border-left-width: 10px;
+        font-size: 18px;
+      }
+      .faq-panel {
+        border-left-width: 10px;
+      }
+      .faq-symbol {
+        left: 20px;
+        font-size: 30px;
+      }
+      .faq-item.is-active .faq-symbol {
+        font-size: 40px;
+      }
+      .faq-answer {
+        font-size: 17px;
+      }
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printable-ticket, #printable-ticket * { visibility: visible; }
+      #printable-ticket {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        box-shadow: none !important;
+        border: 1px solid #0F172A !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-brand selection:text-white">
+
+  <!-- =====================================================================
+       1. STICKY PRODUCTION NAVBAR
+  ====================================================================== -->
+  <header id="main-nav" class="fixed top-0 inset-x-0 z-40 nav-over-hero backdrop-blur-md border-b">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Left: Logo + Wordmark + Hub Selector -->
+      <div class="flex items-center gap-3 shrink-0">
+        <a href="#home" class="flex items-center gap-2.5 group">
+          <div class="w-9 h-9 bg-brand text-white rounded-lg flex items-center justify-center shadow-sm transition-transform group-hover:scale-95">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="7.5" height="7.5" rx="1.5" stroke="currentColor" stroke-width="2.2"/>
+              <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" fill="currentColor"/>
+              <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" stroke="currentColor" stroke-width="2.2"/>
+              <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" stroke="currentColor" stroke-width="2.2"/>
+            </svg>
+          </div>
+          <span class="font-display font-extrabold text-lg tracking-tight">BOOKMYPARK</span>
+        </a>
+        <div class="hidden xl:flex items-center pl-2 border-l border-current/20">
+          <select id="hub-selector" aria-label="Select Parking Hub" class="text-xs font-medium rounded-lg px-2.5 py-1.5 border border-current/20 bg-transparent cursor-pointer focus:outline-none">
+            <option value="Jaipur · Sitapura Hub" class="text-ink bg-white">Jaipur · Sitapura Hub</option>
+            <option value="Jaipur · Malviya Nagar" class="text-ink bg-white">Jaipur · Malviya Nagar</option>
+            <option value="Jaipur · MI Road" class="text-ink bg-white">Jaipur · MI Road</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Center: Navigation Links -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium">
+        <a href="#book" class="opacity-80 hover:opacity-100 transition-opacity">Book Slot</a>
+        <a href="#pricing" class="opacity-80 hover:opacity-100 transition-opacity">Pricing</a>
+        <a href="#what-we-offer" class="opacity-80 hover:opacity-100 transition-opacity">What We Offer</a>
+        <a href="#gate" class="opacity-80 hover:opacity-100 transition-opacity">Gate Check-In</a>
+        <a href="#faq" class="opacity-80 hover:opacity-100 transition-opacity">FAQ</a>
+      </nav>
+
+      <!-- Right: My Bookings + Book Now -->
+      <div class="flex items-center gap-2.5">
+        <button id="open-bookings-btn" type="button" class="flex items-center gap-2 px-3 py-2 rounded-lg border border-current/20 hover:bg-current/5 text-xs font-semibold transition-colors">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="hidden sm:inline">My Bookings</span>
+          <span id="bookings-badge" class="px-1.5 py-0.5 rounded-md bg-brand text-white font-mono text-[10px] leading-none">0</span>
+        </button>
+
+        <a href="#book" class="px-4 py-2 rounded-lg bg-brand hover:bg-brandDark text-white text-xs font-bold transition-colors shadow-sm">
+          Book Now
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       2. FULL-VIEWPORT HERO WITH 60FPS PARKING GARAGE ANIMATION (<canvas>)
+  ====================================================================== -->
+  <section id="home" class="relative min-h-[92vh] w-full bg-obsidian flex items-center overflow-hidden pt-16">
+    <canvas id="hero-parking-canvas" class="absolute inset-0 w-full h-full block"></canvas>
+
+    <!-- Atmospheric Vignette & Readability Scrim -->
+    <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(90deg, rgba(11,15,23,0.93) 0%, rgba(11,15,23,0.74) 48%, rgba(11,15,23,0.38) 100%), radial-gradient(circle at center, transparent 40%, rgba(11,15,23,0.68) 100%);"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 w-full">
+      <div class="max-w-2xl">
+        <!-- Live Open-Bay Counter Badge -->
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-medium text-white mb-6">
+          <span class="w-2 h-2 rounded-full bg-emeraldWay animate-pulse"></span>
+          <span><strong id="hero-open-count" class="font-mono text-emerald-400">46</strong> / 72 Bays Open Now · <span id="hero-hub-name" class="text-white/75">Jaipur · Sitapura Hub</span></span>
+        </div>
+
+        <h1 class="font-display font-extrabold text-5xl sm:text-6xl lg:text-7xl tracking-tight text-white leading-[1.04]">
+          BOOK MY PARK
+        </h1>
+
+        <p class="mt-5 text-base sm:text-lg text-white/80 leading-relaxed max-w-xl">
+          Choose your exact parking slot like a movie seat. Protected by hydraulic barricades, 24/7 guards, 4K CCTV &amp; on-bay eco wash.
+        </p>
+
+        <!-- Quick-Book Bar -->
+        <div class="mt-8 p-2.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-2xl">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <div class="grid grid-cols-2 bg-obsidian/75 p-1 rounded-xl border border-white/10 shrink-0">
+              <button type="button" data-hero-vclass="car" class="hero-vclass-btn px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-white text-ink transition-colors">
+                4-Wheeler
+              </button>
+              <button type="button" data-hero-vclass="bike" class="hero-vclass-btn px-3.5 py-2.5 rounded-lg text-xs font-semibold text-white/75 hover:text-white transition-colors">
+                2-Wheeler
+              </button>
+            </div>
+
+            <select id="hero-plan-select" aria-label="Select Parking Plan" class="flex-1 px-4 py-3 rounded-xl bg-obsidian/75 border border-white/10 text-white text-xs sm:text-sm font-medium focus:outline-none focus:border-brand cursor-pointer">
+              <option value="1h" class="text-ink bg-white">Hourly Flex — ₹49/hr (Car) · ₹19/hr (Bike)</option>
+              <option value="1d" selected class="text-ink bg-white">1-Day All-Access — ₹129/day (Car) · ₹49/day (Bike)</option>
+              <option value="1w" class="text-ink bg-white">1-Week Vault — ₹599/wk (Car) · ₹299/wk (Bike)</option>
+            </select>
+
+            <button id="hero-quick-book-btn" type="button" class="px-6 py-3 rounded-xl bg-brand hover:bg-brandDark text-white font-display font-bold text-sm transition-colors shadow-lg flex items-center justify-center gap-2 shrink-0">
+              <span>Pick Your Bay</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-white/70">
+          <span class="flex items-center gap-1.5"><span class="text-emerald-400">✓</span> 0.4s ANPR Gate Entry</span>
+          <span class="flex items-center gap-1.5"><span class="text-emerald-400">✓</span> Hydraulic Bay Barricades</span>
+          <span class="flex items-center gap-1.5"><span class="text-emerald-400">✓</span> Waterless Eco Wash</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ambient Video Play/Pause Control -->
+    <button id="hero-video-toggle" type="button" class="absolute bottom-5 right-5 z-20 flex items-center gap-2 px-3.5 py-2 rounded-full bg-obsidian/75 hover:bg-obsidian border border-white/15 text-white/80 hover:text-white text-xs font-medium backdrop-blur-md transition-colors">
+      <span id="hero-video-dot" class="w-2 h-2 rounded-full bg-emeraldWay"></span>
+      <span id="hero-video-label">Live Facility Feed · Pause</span>
+    </button>
+  </section>
+
+  <!-- =====================================================================
+       3. INTERACTIVE 3D SLOT BOOKING THEATER (#book)
+  ====================================================================== -->
+  <main class="flex-1">
+    <section id="book" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand">Interactive 3D Slot Theater</span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-ink tracking-tight mt-1">
+            Select your exact parking bay
+          </h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-xs text-muted">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-white border border-ink/35"></span> Open</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-brand/15 border border-brand"></span> Selected / Yours</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emeraldWay/15 border border-emeraldWay"></span> EV 22kW</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-cobalt/15 border border-cobalt"></span> Wide SUV</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- LEFT (8 cols): 3D Parking Deck -->
+        <div class="lg:col-span-8 bg-surface border border-hairline rounded-2xl overflow-hidden shadow-sm flex flex-col">
+          <!-- Floor Tabs + Camera Presets + X-Ray Toggle -->
+          <div class="p-3.5 sm:p-4 border-b border-hairline flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5" role="tablist">
+              <button type="button" data-floor="P1" class="floor-btn px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors bg-ink text-white border-ink">
+                P1 · Ground <span id="count-P1" class="ml-1 font-mono opacity-80">(15)</span>
+              </button>
+              <button type="button" data-floor="P2" class="floor-btn px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors bg-paper text-muted border-hairline hover:text-ink">
+                P2 · Mezzanine <span id="count-P2" class="ml-1 font-mono opacity-80">(15)</span>
+              </button>
+              <button type="button" data-floor="P3" class="floor-btn px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors bg-paper text-muted border-hairline hover:text-ink">
+                P3 · EV Vault <span id="count-P3" class="ml-1 font-mono opacity-80">(16)</span>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex bg-paper p-1 rounded-xl border border-hairline">
+                <button type="button" data-cam="iso" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-ink shadow-sm">3D View</button>
+                <button type="button" data-cam="top" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-muted hover:text-ink">Top Map</button>
+                <button type="button" data-cam="low" class="cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-muted hover:text-ink">Low-Angle</button>
+              </div>
+              <button id="toggle-xray-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-emeraldWay/40 bg-emeraldWay/10 text-emeraldWay hover:bg-emeraldWay hover:text-white transition-colors flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                <span>Security &amp; Sensors X-Ray</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Chips -->
+          <div class="px-4 py-2.5 border-b border-hairline bg-paper/70 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-filter="all" class="filter-btn px-3 py-1 rounded-lg text-xs font-medium bg-ink text-white">All</button>
+              <button type="button" data-filter="available" class="filter-btn px-3 py-1 rounded-lg text-xs font-medium bg-white border border-hairline text-muted hover:text-ink">Available</button>
+              <button type="button" data-filter="ev" class="filter-btn px-3 py-1 rounded-lg text-xs font-medium bg-white border border-hairline text-muted hover:text-ink">⚡ EV 22kW</button>
+              <button type="button" data-filter="suv" class="filter-btn px-3 py-1 rounded-lg text-xs font-medium bg-white border border-hairline text-muted hover:text-ink">↔ Wide SUV</button>
+              <button type="button" data-filter="lift" class="filter-btn px-3 py-1 rounded-lg text-xs font-medium bg-white border border-hairline text-muted hover:text-ink">↑ Near Lift</button>
+            </div>
+            <span id="floor-stats-readout" class="font-mono text-xs text-muted hidden sm:inline">P1: 15/24 OPEN</span>
+          </div>
+
+          <!-- CSS 3D Interactive Stage Viewport -->
+          <div id="stage-viewport" class="stage-viewport drafting-grid relative h-[480px] sm:h-[540px] flex items-center justify-center cursor-grab active:cursor-grabbing">
+            <div class="absolute top-3 left-3 z-20 pointer-events-none bg-white/95 border border-hairline rounded-lg px-3 py-1.5 text-[11px] shadow-sm">
+              <div id="stage-level-title" class="font-display font-bold text-ink">P1 · Ground Express</div>
+              <div id="stage-level-meta" class="text-muted text-[10px]">Clearance 2.35m · Direct Entry</div>
+            </div>
+            <div class="absolute top-3 right-3 z-20 pointer-events-none bg-white/95 border border-hairline rounded-lg px-2.5 py-1 text-[10px] font-medium text-muted shadow-sm">
+              Drag to orbit · Click any open bay
+            </div>
+
+            <!-- 3D Deck Slab -->
+            <div id="deck-slab" class="deck-slab relative bg-[#FAF9F6] border-2 border-ink rounded-2xl p-4 sm:p-5 w-[640px] sm:w-[700px] shrink-0">
+              <!-- 4 Corner 360° 4K CCTV Vision Cones -->
+              <div class="cctv-cone -top-2 -left-2" style="transform: translateZ(18px) rotate(95deg);"></div>
+              <div class="cctv-cone -top-2 -right-2" style="transform: translateZ(18px) rotate(185deg);"></div>
+              <div class="cctv-cone -bottom-2 -left-2" style="transform: translateZ(18px) rotate(5deg);"></div>
+              <div class="cctv-cone -bottom-2 -right-2" style="transform: translateZ(18px) rotate(275deg);"></div>
+
+              <!-- Facility Perimeter Strip -->
+              <div class="grid grid-cols-12 gap-2 mb-3 items-center font-mono text-[10px] font-semibold">
+                <div class="xray-highlight col-span-4 bg-emeraldWay/10 border border-emeraldWay/40 text-emeraldWay rounded-lg px-2.5 py-1.5 flex items-center justify-between transition-shadow">
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2 rounded-sm barricade-stripe inline-block"></span>ENTRY BARRICADE</span>
+                  <span class="text-[9px] opacity-80">ANPR</span>
+                </div>
+                <div class="xray-highlight col-span-4 bg-ink text-white rounded-lg px-2.5 py-1.5 flex items-center justify-between transition-shadow">
+                  <span>↑ LIFT CORE</span>
+                  <span class="px-1.5 py-0.5 rounded bg-emeraldWay/25 text-emerald-300 text-[9px]">24/7 GUARD</span>
+                </div>
+                <div class="xray-highlight col-span-4 bg-paper border border-hairline text-ink rounded-lg px-2.5 py-1.5 flex items-center justify-between transition-shadow">
+                  <span class="text-[9px] text-cobalt font-bold">ECO WASH</span>
+                  <span class="flex items-center gap-1.5">EXIT<span class="w-2.5 h-2 rounded-sm barricade-stripe inline-block"></span></span>
+                </div>
+              </div>
+
+              <!-- North Rows A & B -->
+              <div id="row-A" class="grid grid-cols-6 gap-2 mb-2"></div>
+              <div id="row-B" class="grid grid-cols-6 gap-2"></div>
+
+              <!-- Central Drive Lane with Ultrasonic IoT Sensors -->
+              <div class="my-3 py-2 px-4 bg-[#E9E7E0] border-y border-dashed border-ink/20 rounded-lg flex items-center justify-between font-mono text-[10px] font-medium text-muted">
+                <span class="flex items-center gap-2"><span class="iot-sensor-dot"></span>→ DRIVE LANE</span>
+                <span class="flex items-center gap-2"><span class="iot-sensor-dot"></span>ULTRASONIC IOT SENSORS<span class="iot-sensor-dot"></span></span>
+                <span class="flex items-center gap-2">4K CCTV →<span class="iot-sensor-dot"></span></span>
+              </div>
+
+              <!-- South Rows C & D -->
+              <div id="row-C" class="grid grid-cols-6 gap-2 mb-2"></div>
+              <div id="row-D" class="grid grid-cols-6 gap-2"></div>
+            </div>
+
+            <!-- Hover Tooltip -->
+            <div id="bay-tooltip" class="hidden fixed z-50 pointer-events-none bg-ink text-white rounded-xl p-3 shadow-xl w-56">
+              <div class="flex items-center justify-between border-b border-white/15 pb-1.5 mb-2">
+                <span id="tt-id" class="font-mono font-bold text-sm">P1 · B04</span>
+                <span id="tt-status" class="font-mono text-[10px] uppercase px-1.5 py-0.5 rounded bg-emeraldWay text-white">Open</span>
+              </div>
+              <div id="tt-plate-row" class="hidden mb-2 px-2 py-1 rounded bg-white/10 flex items-center justify-between font-mono text-[11px]">
+                <span class="text-white/70">PLATE</span>
+                <span id="tt-plate" class="font-bold text-brand">RJ-14-CX-4821</span>
+              </div>
+              <div class="grid grid-cols-2 gap-y-1 text-xs">
+                <span class="text-white/60">Category</span>
+                <span id="tt-type" class="text-right font-medium">EV 22kW</span>
+                <span class="text-white/60">Sensor Health</span>
+                <span class="text-right font-mono text-[11px] text-emerald-400">99.8% OK</span>
+                <span class="text-white/60">Rate</span>
+                <span id="tt-price" class="text-right font-mono font-bold text-white">₹129 / day</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rotation & Zoom Controls -->
+          <div class="px-4 py-3 border-t border-hairline bg-white flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3 flex-1 min-w-[200px]">
+              <label for="rotate-slider" class="text-xs font-medium text-muted whitespace-nowrap">Orbit Angle</label>
+              <input id="rotate-slider" type="range" min="-45" max="45" value="-22" class="clean-slider w-full max-w-[180px]" />
+              <span id="rotate-val" class="font-mono text-xs text-ink w-9 text-right">-22°</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="zoom-out-btn" type="button" class="w-8 h-8 rounded-lg border border-hairline bg-paper hover:bg-hairline/60 font-mono text-sm font-bold text-ink" aria-label="Zoom out">−</button>
+              <span id="zoom-val" class="font-mono text-xs text-muted w-11 text-center">90%</span>
+              <button id="zoom-in-btn" type="button" class="w-8 h-8 rounded-lg border border-hairline bg-paper hover:bg-hairline/60 font-mono text-sm font-bold text-ink" aria-label="Zoom in">+</button>
+              <button id="reset-cam-btn" type="button" class="ml-1 px-3 h-8 rounded-lg border border-hairline bg-paper hover:bg-hairline/60 text-xs font-medium text-muted hover:text-ink">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT (4 cols): Booking Console -->
+        <aside class="lg:col-span-4 bg-surface border border-hairline rounded-2xl p-5 shadow-sm flex flex-col gap-4">
+          <!-- Selected Bay Readout -->
+          <div class="rounded-xl bg-paper border border-hairline p-3.5">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-muted">Selected Bay</span>
+              <span id="sel-bay-badge" class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-md bg-hairline text-muted">NONE</span>
+            </div>
+            <div id="sel-bay-empty" class="py-1.5 text-center">
+              <div class="font-display font-semibold text-sm text-ink">Click any open bay on the 3D deck</div>
+              <div class="text-xs text-muted mt-0.5">Your 3D vehicle preview will glide right in.</div>
+            </div>
+            <div id="sel-bay-details" class="hidden">
+              <div class="flex items-baseline justify-between">
+                <div id="sel-bay-id" class="font-mono font-bold text-2xl text-ink">P1 · B04</div>
+                <div id="sel-bay-tier" class="font-mono text-xs font-semibold text-emeraldWay">EV 22kW</div>
+              </div>
+              <div class="mt-1.5 flex items-center gap-2 font-mono text-[11px] text-muted">
+                <span id="sel-bay-size">2.6×5.2m</span>
+                <span>·</span>
+                <span id="sel-bay-dist">14m to lift</span>
+                <span>·</span>
+                <span id="sel-bay-clear">2.35m</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vehicle Type Selector (Sedan, SUV, EV, Bike) -->
+          <div>
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-muted mb-1.5">Vehicle Type</span>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-vtype="sedan" class="vtype-btn py-2 rounded-xl border-2 border-ink bg-white text-xs font-bold text-ink transition-colors">Sedan</button>
+              <button type="button" data-vtype="suv" class="vtype-btn py-2 rounded-xl border border-hairline bg-paper text-xs font-semibold text-muted hover:text-ink transition-colors">SUV</button>
+              <button type="button" data-vtype="ev" class="vtype-btn py-2 rounded-xl border border-hairline bg-paper text-xs font-semibold text-muted hover:text-ink transition-colors">EV</button>
+              <button type="button" data-vtype="bike" class="vtype-btn py-2 rounded-xl border border-hairline bg-paper text-xs font-semibold text-muted hover:text-ink transition-colors">Bike</button>
+            </div>
+          </div>
+
+          <!-- Paint Finish Swatches -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-muted">Paint Finish</span>
+              <span id="finish-name-label" class="text-[11px] font-semibold text-ink">Signal Orange</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5">
+              <button type="button" data-hex="#FF5C00" data-name="Signal Orange" class="finish-btn flex flex-col items-center gap-1 py-1.5 rounded-lg border-2 border-ink bg-white text-[10px] font-semibold text-ink">
+                <span class="w-4 h-4 rounded-full bg-[#FF5C00]"></span>Orange
+              </button>
+              <button type="button" data-hex="#F4F5F7" data-name="Pearl White" class="finish-btn flex flex-col items-center gap-1 py-1.5 rounded-lg border border-hairline bg-white text-[10px] text-muted hover:text-ink">
+                <span class="w-4 h-4 rounded-full bg-[#F4F5F7] border border-ink/30"></span>White
+              </button>
+              <button type="button" data-hex="#3B82F6" data-name="Glacier Blue" class="finish-btn flex flex-col items-center gap-1 py-1.5 rounded-lg border border-hairline bg-white text-[10px] text-muted hover:text-ink">
+                <span class="w-4 h-4 rounded-full bg-[#3B82F6]"></span>Blue
+              </button>
+              <button type="button" data-hex="#DC2626" data-name="Crimson Red" class="finish-btn flex flex-col items-center gap-1 py-1.5 rounded-lg border border-hairline bg-white text-[10px] text-muted hover:text-ink">
+                <span class="w-4 h-4 rounded-full bg-[#DC2626]"></span>Red
+              </button>
+              <button type="button" data-hex="#18181B" data-name="Obsidian Black" class="finish-btn flex flex-col items-center gap-1 py-1.5 rounded-lg border border-hairline bg-white text-[10px] text-muted hover:text-ink">
+                <span class="w-4 h-4 rounded-full bg-[#18181B]"></span>Black
+              </button>
+            </div>
+          </div>
+
+          <!-- Exact 3-Tier Plan Tabs -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-muted">Parking Plan</span>
+              <span id="console-perk-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-md bg-emeraldWay/15 text-emeraldWay">WASH + LOCK FREE</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 bg-paper p-1 rounded-xl border border-hairline">
+              <button type="button" data-plan="1h" class="plan-tab py-2 px-1 rounded-lg text-center transition-all text-muted hover:text-ink">
+                <div class="font-display font-bold text-xs">Hourly</div>
+                <div id="tab-price-1h" class="font-mono text-[10px] mt-0.5">₹49/hr</div>
+              </button>
+              <button type="button" data-plan="1d" class="plan-tab py-2 px-1 rounded-lg text-center transition-all bg-ink text-white">
+                <div class="font-display font-bold text-xs">1-Day</div>
+                <div id="tab-price-1d" class="font-mono text-[10px] mt-0.5">₹129/day</div>
+              </button>
+              <button type="button" data-plan="1w" class="plan-tab py-2 px-1 rounded-lg text-center transition-all text-muted hover:text-ink">
+                <div class="font-display font-bold text-xs">1-Week</div>
+                <div id="tab-price-1w" class="font-mono text-[10px] mt-0.5">₹599/wk</div>
+              </button>
+            </div>
+
+            <!-- Hours Stepper (Visible when Hourly Flex is active) -->
+            <div id="hours-stepper-row" class="hidden mt-2.5 flex items-center justify-between px-3 py-2 rounded-xl bg-paper border border-hairline">
+              <span class="text-xs font-semibold text-ink">Duration (Hours)</span>
+              <div class="flex items-center gap-2">
+                <button id="hours-dec-btn" type="button" class="w-7 h-7 rounded-lg bg-white border border-hairline font-mono font-bold text-sm hover:bg-hairline/50">−</button>
+                <span id="hours-val" class="font-mono text-sm font-bold w-8 text-center">2h</span>
+                <button id="hours-inc-btn" type="button" class="w-7 h-7 rounded-lg bg-white border border-hairline font-mono font-bold text-sm hover:bg-hairline/50">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Booking Form -->
+          <form id="booking-form" class="space-y-3.5">
+            <!-- Optional Add-On Services -->
+            <div class="space-y-1.5">
+              <span class="block text-[11px] font-bold uppercase tracking-wider text-muted">Optional Protection &amp; Care</span>
+              <label class="flex items-center justify-between p-2.5 rounded-xl border border-hairline bg-paper/60 hover:border-ink/30 cursor-pointer transition-colors">
+                <span class="flex items-center gap-2 text-xs font-medium text-ink">
+                  <input id="addon-wash" type="checkbox" class="accent-brand w-4 h-4 rounded" />
+                  <span>Waterless Eco Car Wash</span>
+                </span>
+                <span id="addon-wash-price" class="font-mono text-xs font-semibold text-ink">+₹299</span>
+              </label>
+              <label class="flex items-center justify-between p-2.5 rounded-xl border border-hairline bg-paper/60 hover:border-ink/30 cursor-pointer transition-colors">
+                <span class="flex items-center gap-2 text-xs font-medium text-ink">
+                  <input id="addon-bollard" type="checkbox" class="accent-brand w-4 h-4 rounded" />
+                  <span>Private Hydraulic Barricade Lock</span>
+                </span>
+                <span id="addon-bollard-price" class="font-mono text-xs font-semibold text-ink">+₹99</span>
+              </label>
+            </div>
+
+            <!-- License Plate & Start Date -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="plate-input" class="block text-[11px] font-bold uppercase tracking-wider text-muted mb-1">License Plate</label>
+                <input id="plate-input" type="text" required maxlength="16" placeholder="RJ-14-CX-4821" value="RJ-14-CX-4821" class="w-full px-3 py-2 bg-white border border-hairline rounded-xl font-mono text-xs font-bold uppercase text-ink focus:outline-none focus:border-ink" />
+              </div>
+              <div>
+                <label for="start-date" class="block text-[11px] font-bold uppercase tracking-wider text-muted mb-1">Start Date</label>
+                <input id="start-date" type="date" required class="w-full px-2.5 py-2 bg-white border border-hairline rounded-xl font-mono text-xs text-ink focus:outline-none focus:border-ink" />
+              </div>
+            </div>
+
+            <!-- Live Price Breakdown -->
+            <div class="border-t border-hairline pt-3 space-y-1.5 text-xs">
+              <div class="flex justify-between text-muted">
+                <span id="price-plan-label">1-Day All-Access (Car)</span>
+                <span id="price-base" class="font-mono text-ink">₹129</span>
+              </div>
+              <div id="price-tier-row" class="hidden flex justify-between text-muted">
+                <span id="price-tier-label">Bay Category Upgrade</span>
+                <span id="price-tier" class="font-mono text-ink">+₹0</span>
+              </div>
+              <div id="price-addons-row" class="hidden flex justify-between text-muted">
+                <span id="price-addons-label">Add-on Services</span>
+                <span id="price-addons" class="font-mono text-ink">₹0</span>
+              </div>
+              <div class="flex justify-between items-baseline pt-2 border-t border-hairline">
+                <span class="font-display font-bold text-sm text-ink">Total Payable</span>
+                <span id="price-total" class="font-mono font-bold text-xl text-ink">₹129</span>
+              </div>
+            </div>
+
+            <div id="booking-error" class="hidden px-3 py-2 rounded-xl bg-danger/10 border border-danger/30 text-danger text-xs font-medium"></div>
+
+            <button type="submit" class="w-full py-3 px-4 rounded-xl bg-brand hover:bg-brandDark text-white font-display font-bold text-sm transition-colors shadow-sm">
+              Lock Bay &amp; Get Pass
+            </button>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. PRICING & LIVE FARE COMPARATOR (#pricing)
+    ====================================================================== -->
+    <section id="pricing" class="border-t border-hairline bg-white py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-brand">Transparent Rates</span>
+            <h2 class="font-display font-extrabold text-3xl text-ink tracking-tight mt-1">Simple parking plans</h2>
+          </div>
+
+          <div class="inline-flex bg-paper p-1 rounded-xl border border-hairline self-start sm:self-auto">
+            <button type="button" data-pricing-vclass="car" class="pricing-vclass-btn px-4 py-2 rounded-lg text-xs font-semibold bg-ink text-white transition-colors">4-Wheeler (Car)</button>
+            <button type="button" data-pricing-vclass="bike" class="pricing-vclass-btn px-4 py-2 rounded-lg text-xs font-semibold text-muted hover:text-ink transition-colors">2-Wheeler (Bike)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Hourly Flex -->
+          <div class="rounded-2xl border border-hairline bg-paper/50 p-6 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-muted">Short Visits</div>
+              <h3 class="font-display font-bold text-xl text-ink mt-1">Hourly Flex</h3>
+              <div class="mt-4 pb-4 border-b border-hairline">
+                <span id="card-price-1h" class="font-mono font-bold text-4xl text-ink">₹49</span>
+                <span class="text-sm text-muted"> / hour</span>
+              </div>
+              <ul class="mt-5 space-y-2.5 text-sm text-ink">
+                <li class="flex items-center gap-2"><span class="text-emeraldWay font-bold">✓</span> Instant 3D bay selection</li>
+                <li class="flex items-center gap-2"><span class="text-emeraldWay font-bold">✓</span> 0.4s ANPR contactless gate</li>
+                <li class="flex items-center gap-2"><span class="text-emeraldWay font-bold">✓</span> 4K CCTV bay coverage</li>
+              </ul>
+            </div>
+            <button type="button" data-select-plan="1h" class="select-plan-btn mt-6 w-full py-2.5 rounded-xl border border-ink bg-white hover:bg-ink hover:text-white text-xs font-bold transition-colors">
+              Select Plan
+            </button>
+          </div>
+
+          <!-- 1-Day All-Access -->
+          <div class="rounded-2xl border border-hairline bg-paper/50 p-6 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-muted">Daily Commuters</div>
+              <h3 class="font-display font-bold text-xl text-ink mt-1">1-Day All-Access</h3>
+              <div class="mt-4 pb-4 border-b border-hairline">
+                <span id="card-price-1d" class="font-mono font-bold text-4xl text-ink">₹129</span>
+                <span class="text-sm text-muted"> / day</span>
+              </div>
+              <ul class="mt-5 space-y-2.5 text-sm text-ink">
+                <li class="flex items-center gap-2"><span class="text-emeraldWay font-bold">✓</span> Full 24-hour locked bay</li>
+                <li class="flex items-center gap-2"><span class="text-emeraldWay font-bold">✓</span> Unlimited in &amp; out access</li>
+                <li class="flex items-center gap-2"><span class="text-emeraldWay font-bold">✓</span> 24/7 security guard patrol</li>
+              </ul>
+            </div>
+            <button type="button" data-select-plan="1d" class="select-plan-btn mt-6 w-full py-2.5 rounded-xl border border-ink bg-white hover:bg-ink hover:text-white text-xs font-bold transition-colors">
+              Select Plan
+            </button>
+          </div>
+
+          <!-- 1-Week Vault -->
+          <div class="rounded-2xl border-2 border-brand bg-white p-6 flex flex-col justify-between shadow-md">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-brand">Best Value</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-brand text-white text-[10px] font-bold uppercase">Most Popular</span>
+              </div>
+              <h3 class="font-display font-bold text-xl text-ink mt-1">1-Week Vault</h3>
+              <div class="mt-4 pb-4 border-b border-hairline">
+                <span id="card-price-1w" class="font-mono font-bold text-4xl text-ink">₹599</span>
+                <span class="text-sm text-muted"> / week</span>
+              </div>
+              <ul class="mt-5 space-y-2.5 text-sm text-ink">
+                <li class="flex items-center gap-2"><span class="text-emeraldWay font-bold">✓</span> Dedicated bay for 7 days</li>
+                <li class="flex items-center gap-2"><span class="text-emeraldWay font-bold">✓</span> <strong>FREE</strong> Hydraulic Barricade Lock</li>
+                <li class="flex items-center gap-2"><span class="text-emeraldWay font-bold">✓</span> <strong>FREE</strong> Waterless Eco Wash</li>
+                <li class="flex items-center gap-2"><span class="text-emeraldWay font-bold">✓</span> Wide SUV ₹699 · EV 22kW ₹799</li>
+              </ul>
+            </div>
+            <button type="button" data-select-plan="1w" class="select-plan-btn mt-6 w-full py-2.5 rounded-xl bg-brand hover:bg-brandDark text-white text-xs font-bold transition-colors shadow-sm">
+              Select Plan
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         5. WHAT WE OFFER (#what-we-offer)
+    ====================================================================== -->
+    <section id="what-we-offer" class="border-t border-hairline bg-paper py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-10">
+          <span class="text-xs font-bold uppercase tracking-wider text-brand">Hub Amenities &amp; Protection</span>
+          <h2 class="font-display font-extrabold text-3xl text-ink tracking-tight mt-1">What We Offer</h2>
+          <p class="text-sm text-muted mt-2">Every BOOKMYPARK hub pairs automated bay hardware with trained on-site security and eco-wash teams.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="bg-white border border-hairline rounded-2xl p-5">
+            <div class="w-10 h-10 rounded-xl bg-cobalt/10 text-cobalt flex items-center justify-center mb-4">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            </div>
+            <h3 class="font-display font-bold text-base text-ink">Waterless Eco Car Wash</h3>
+            <p class="text-xs text-muted mt-2 leading-relaxed">Zero-wastage microfiber detailing performed right inside your locked bay while you work.</p>
+          </div>
+
+          <div class="bg-white border border-hairline rounded-2xl p-5">
+            <div class="w-10 h-10 rounded-xl bg-brand/10 text-brand flex items-center justify-center mb-4">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h3 class="font-display font-bold text-base text-ink">Hydraulic Guard Barricades</h3>
+            <p class="text-xs text-muted mt-2 leading-relaxed">Automated floor bollards drop exclusively for your verified license plate, preventing bay theft.</p>
+          </div>
+
+          <div class="bg-white border border-hairline rounded-2xl p-5">
+            <div class="w-10 h-10 rounded-xl bg-ink text-white flex items-center justify-center mb-4">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3 class="font-display font-bold text-base text-ink">24/7 On-Site Security Guards</h3>
+            <p class="text-xs text-muted mt-2 leading-relaxed">Uniformed officers stationed on every floor with instant SOS response and patrol logs.</p>
+          </div>
+
+          <div class="bg-white border border-hairline rounded-2xl p-5">
+            <div class="w-10 h-10 rounded-xl bg-emeraldWay/10 text-emeraldWay flex items-center justify-center mb-4">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            </div>
+            <h3 class="font-display font-bold text-base text-ink">4K AI CCTV Surveillance</h3>
+            <p class="text-xs text-muted mt-2 leading-relaxed">Zero-blind-spot 4K surveillance with automated incident detection across all ramps and lanes.</p>
+          </div>
+
+          <div class="bg-white border border-hairline rounded-2xl p-5">
+            <div class="w-10 h-10 rounded-xl bg-paper text-ink flex items-center justify-center mb-4 border border-hairline">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12a10 10 0 0 1 18-6"/><path d="M5 12a7 7 0 0 1 12-4"/><path d="M8 12a4 4 0 0 1 6-2"/><circle cx="12" cy="12" r="1"/></svg>
+            </div>
+            <h3 class="font-display font-bold text-base text-ink">Smart Bay Occupancy Sensors</h3>
+            <p class="text-xs text-muted mt-2 leading-relaxed">Overhead bay sensors stream live occupancy status every 200ms directly to the 3D deck.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         6. CONTACTLESS ANPR GATE CHECK-IN SIMULATOR (#gate)
+    ====================================================================== -->
+    <section id="gate" class="border-t border-hairline bg-white py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-brand">Contactless Entry</span>
+            <h2 class="font-display font-extrabold text-3xl text-ink tracking-tight mt-1">ANPR Gate Check-In Simulator</h2>
+          </div>
+          <p class="text-sm text-muted max-w-md">Test any booked license plate below to see our optical camera verify the reservation, lift the barrier, and display bay directions.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-paper border border-hairline rounded-2xl p-6 flex flex-col justify-between gap-5">
+            <div class="space-y-4">
+              <div>
+                <label for="sim-plate-input" class="block text-xs font-bold uppercase tracking-wider text-muted mb-1.5">Enter License Plate</label>
+                <input id="sim-plate-input" type="text" placeholder="RJ-14-CX-4821" class="w-full px-3.5 py-2.5 bg-white border border-hairline rounded-xl font-mono text-sm font-bold uppercase text-ink focus:outline-none focus:border-ink" />
+              </div>
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-muted mb-1.5">Quick-Fill Plates</div>
+                <div id="sim-quick-chips" class="flex flex-wrap gap-1.5"></div>
+              </div>
+            </div>
+            <div class="space-y-3">
+              <button id="sim-trigger-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-ink hover:bg-ink/90 text-white font-display font-bold text-sm transition-colors">
+                Scan Plate at Entry Gate
+              </button>
+              <div id="sim-log" class="font-mono text-xs text-muted bg-white border border-hairline rounded-xl p-3 min-h-[48px]">
+                &gt; Lane 01 ready for optical plate scan.
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-paper border border-hairline rounded-2xl p-6 flex flex-col justify-between gap-5">
+            <!-- Overhead LED Matrix -->
+            <div class="bg-obsidian text-white rounded-xl p-4">
+              <div class="flex items-center justify-between font-mono text-[10px] text-white/60 mb-1.5">
+                <span>OVERHEAD WAYFINDING MATRIX · LANE 01</span>
+                <span id="sim-led-status" class="text-amber-400">● STANDBY</span>
+              </div>
+              <div id="sim-led-text" class="font-mono text-sm sm:text-base font-bold tracking-wide text-white">
+                APPROACH GATE FOR AUTOMATIC PLATE SCAN
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Optical Scanner -->
+              <div class="relative bg-white border border-hairline rounded-xl p-4 h-36 flex flex-col items-center justify-center overflow-hidden">
+                <div class="absolute top-2 left-2.5 font-mono text-[10px] text-muted">ANPR CAM · 60FPS</div>
+                <div id="sim-scan-line" class="hidden absolute left-0 right-0 h-0.5 bg-brand scan-line"></div>
+                <div id="sim-plate-preview" class="border-2 border-ink bg-paper px-4 py-1.5 rounded-lg font-mono font-bold text-base tracking-widest text-ink">
+                  -- -- -- ----
+                </div>
+                <div id="sim-read-speed" class="font-mono text-[10px] text-muted mt-2">STATUS: IDLE</div>
+              </div>
+
+              <!-- Hydraulic Barrier Arm -->
+              <div class="relative bg-white border border-hairline rounded-xl p-4 h-36 flex items-end justify-start overflow-hidden">
+                <div class="absolute top-2 right-2.5 font-mono text-[10px] text-muted">HYDRAULIC BARRIER</div>
+                <div class="w-10 h-20 bg-ink rounded-t-md relative z-10 flex flex-col items-center pt-2">
+                  <div id="sim-barrier-light" class="w-3 h-3 rounded-full bg-danger transition-colors"></div>
+                </div>
+                <div id="sim-barrier-arm" class="barrier-arm absolute left-10 bottom-14 w-44 h-3.5 rounded-r-sm border border-ink" style="background: repeating-linear-gradient(135deg, #FF5C00, #FF5C00 12px, #FFFFFF 12px, #FFFFFF 24px);"></div>
+                <div id="sim-barrier-state" class="absolute bottom-2.5 right-3 font-mono text-[10px] font-bold text-muted">CLOSED</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         7. FAQ ACCORDION (#faq)
+    ====================================================================== -->
+    <section id="faq" class="border-t border-hairline bg-paper py-16 sm:py-20">
+      <div class="w-full max-w-3xl mx-auto px-4 sm:px-6 relative font-sans">
+        <div class="text-center mb-10">
+          <span class="text-xs font-bold uppercase tracking-widest text-brand">Support &amp; Answers</span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-ink tracking-tight mt-1.5">
+            BOOKMYPARK FAQs
+          </h2>
+        </div>
+
+        <ul id="faq-list" class="w-full mx-auto list-none p-0 flex flex-col bg-white rounded-2xl border border-hairline overflow-hidden shadow-sm">
+          <li class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span class="faq-symbol" aria-hidden="true">+</span>
+              <span class="pr-8">How does 3D slot booking work on BOOKMYPARK?</span>
+              <span class="faq-chevron" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel">
+              <div class="overflow-hidden">
+                <div class="faq-answer">
+                  Simply choose your Jaipur hub, switch between levels P1, P2, or P3 on our live 3D parking deck, and click any open bay just like picking a movie theater seat. Enter your vehicle plate and lock the exact stall in seconds.
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span class="faq-symbol" aria-hidden="true">+</span>
+              <span class="pr-8">What stops someone else from parking in my reserved bay?</span>
+              <span class="faq-chevron" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel">
+              <div class="overflow-hidden">
+                <div class="faq-answer">
+                  Every booked bay can be protected with an automated Hydraulic Guard Barricade that lowers exclusively for your verified vehicle. Overhead ultrasonic bay sensors, 4K AI CCTV, and 24/7 on-site security guards continuously monitor every stall.
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span class="faq-symbol" aria-hidden="true">+</span>
+              <span class="pr-8">What are the parking charges for cars and 2-wheelers?</span>
+              <span class="faq-chevron" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel">
+              <div class="overflow-hidden">
+                <div class="faq-answer">
+                  4-Wheeler rates are ₹49/hour (Hourly Flex), ₹129/day (1-Day All-Access), and ₹599/week (1-Week Vault). 2-Wheeler rates are ₹19/hour, ₹49/day, and ₹299/week—all inclusive of GST with zero hidden fees.
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span class="faq-symbol" aria-hidden="true">+</span>
+              <span class="pr-8">What is included in the 1-Week Protected Vault plan?</span>
+              <span class="faq-chevron" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel">
+              <div class="overflow-hidden">
+                <div class="faq-answer">
+                  The 1-Week Vault guarantees your dedicated bay for 7 full days with unlimited in-and-out access, and includes both a Private Hydraulic Barricade Lock and a complimentary Waterless Eco Car Wash at no extra charge.
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span class="faq-symbol" aria-hidden="true">+</span>
+              <span class="pr-8">How do I enter the parking hub after booking?</span>
+              <span class="faq-chevron" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel">
+              <div class="overflow-hidden">
+                <div class="faq-answer">
+                  Drive straight up to Lane 01—our optical ANPR camera reads your license plate in 0.4 seconds and lifts the barrier automatically. You also receive a printable digital pass with a QR code and 6-digit backup PIN in My Bookings.
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span class="faq-symbol" aria-hidden="true">+</span>
+              <span class="pr-8">How does the on-bay Waterless Eco Car Wash work?</span>
+              <span class="faq-chevron" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel">
+              <div class="overflow-hidden">
+                <div class="faq-answer">
+                  Our trained on-site detailing crew performs scratch-free microfiber exterior and glass cleaning right inside your reserved bay while you work or shop—using eco-friendly, zero-runoff polymer formulas.
+                </div>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       8. MULTI-COLUMN PRODUCTION FOOTER
+  ====================================================================== -->
+  <footer class="bg-obsidian text-white/80 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
+        <div class="lg:col-span-2">
+          <a href="#home" class="inline-flex items-center gap-2.5 text-white">
+            <div class="w-8 h-8 bg-brand rounded-lg flex items-center justify-center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5" stroke="currentColor" stroke-width="2.2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" fill="currentColor"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" stroke="currentColor" stroke-width="2.2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" stroke="currentColor" stroke-width="2.2"/></svg>
+            </div>
+            <span class="font-display font-extrabold text-base tracking-tight">BOOKMYPARK</span>
+          </a>
+          <p class="mt-4 text-xs text-white/60 leading-relaxed max-w-xs">
+            Interactive 3D smart parking reservations, hydraulic bay barricades, 24/7 security guards, and on-bay eco wash across Jaipur.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-display font-bold text-xs uppercase tracking-wider text-white mb-4">Jaipur Hubs</h4>
+          <ul class="space-y-2.5 text-xs text-white/60">
+            <li>Sitapura Industrial Hub</li>
+            <li>Malviya Nagar Central</li>
+            <li>MI Road Commercial Plaza</li>
+            <li>Vaishali Nagar Deck</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-display font-bold text-xs uppercase tracking-wider text-white mb-4">Quick Links</h4>
+          <ul class="space-y-2.5 text-xs text-white/60">
+            <li><a href="#book" class="hover:text-white transition-colors">Book a Slot</a></li>
+            <li><a href="#pricing" class="hover:text-white transition-colors">Pricing</a></li>
+            <li><a href="#what-we-offer" class="hover:text-white transition-colors">What We Offer</a></li>
+            <li><a href="#gate" class="hover:text-white transition-colors">ANPR Gate Check-In</a></li>
+            <li><a href="#faq" class="hover:text-white transition-colors">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-display font-bold text-xs uppercase tracking-wider text-white mb-4">Support</h4>
+          <ul class="space-y-2.5 text-xs text-white/60">
+            <li>support@bookmypark.in</li>
+            <li>24/7 Control Room: +91 141-400-8900</li>
+            <li class="flex items-center gap-2 text-emerald-400 font-medium pt-1">
+              <span class="w-2 h-2 rounded-full bg-emeraldWay"></span>
+              All 72 Bays Online
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/50">
+        <div>© 2026 BOOKMYPARK (bookmypark.in). All rights reserved.</div>
+        <div class="font-mono text-[11px]">All rates in ₹ INR · Inclusive of GST</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       7A. PERFORATED DIGITAL PASS MODAL
+  ====================================================================== -->
+  <div id="ticket-modal" class="hidden fixed inset-0 z-50 bg-obsidian/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="printable-ticket" class="bg-white border border-hairline rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+      <div class="bg-obsidian text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <div class="font-mono text-[10px] tracking-widest text-white/60">BOOKMYPARK · DIGITAL PASS</div>
+          <div id="tk-plan-name" class="font-display font-bold text-base mt-0.5">1-Day All-Access</div>
+        </div>
+        <button id="close-ticket-btn" type="button" class="text-white/70 hover:text-white text-lg leading-none" aria-label="Close">✕</button>
+      </div>
+
+      <div class="p-6">
+        <div class="flex items-start justify-between border-b border-hairline pb-4">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-muted">Assigned Bay</div>
+            <div id="tk-bay-id" class="font-mono font-bold text-4xl text-ink mt-0.5">P1 · B04</div>
+            <div id="tk-hub-level" class="text-xs text-muted mt-1">Jaipur · Sitapura Hub · P1 Ground</div>
+          </div>
+          <div class="text-right">
+            <span id="tk-tier-badge" class="inline-block font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-emeraldWay/15 text-emeraldWay">EV 22kW</span>
+            <div id="tk-amount" class="font-mono font-bold text-lg text-ink mt-2">₹129</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 py-4 text-xs">
+          <div>
+            <div class="text-[10px] uppercase text-muted">License Plate</div>
+            <div id="tk-plate" class="font-mono font-bold text-ink mt-0.5">RJ-14-CX-4821</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase text-muted">6-Digit Backup PIN</div>
+            <div id="tk-pin" class="font-mono font-bold text-ink mt-0.5 tracking-widest">482-910</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase text-muted">Vehicle</div>
+            <div id="tk-vehicle" class="font-semibold text-ink mt-0.5">Sedan · Signal Orange</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase text-muted">Validity</div>
+            <div id="tk-dates" class="font-mono font-semibold text-ink mt-0.5">2026-12-09 → 2026-12-10</div>
+          </div>
+          <div class="col-span-2 pt-2 border-t border-hairline">
+            <div class="text-[10px] uppercase text-muted mb-1">Active Add-Ons &amp; Protection</div>
+            <div id="tk-services" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <div class="ticket-perforation pt-5 mt-1 flex items-center justify-between gap-4">
+          <div>
+            <div class="text-[10px] font-bold uppercase text-muted">Contactless ANPR Entry</div>
+            <div class="text-xs text-muted mt-1 leading-relaxed">Drive up to Lane 01. Gate lifts automatically on plate match.</div>
+            <div id="tk-ref" class="font-mono text-[11px] text-ink font-bold mt-2">PASS: BMP-8924</div>
+          </div>
+          <div id="tk-qr-container" class="w-20 h-20 shrink-0 bg-white border border-hairline p-1 rounded-lg"></div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-2 gap-2.5">
+          <button id="tk-print-btn" type="button" class="py-2.5 px-3 rounded-xl border border-hairline bg-paper hover:bg-hairline/60 text-xs font-bold text-ink transition-colors">
+            Print Pass
+          </button>
+          <button id="tk-done-btn" type="button" class="py-2.5 px-3 rounded-xl bg-ink hover:bg-ink/90 text-xs font-bold text-white transition-colors">
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       7B. "MY BOOKINGS" SLIDE-OVER DRAWER
+  ====================================================================== -->
+  <div id="bookings-drawer-overlay" class="hidden fixed inset-0 z-50 bg-obsidian/45 backdrop-blur-sm flex justify-end">
+    <div class="w-full max-w-md bg-paper h-full border-l border-hairline flex flex-col shadow-2xl">
+      <div class="px-6 py-4 bg-white border-b border-hairline flex items-center justify-between">
+        <div>
+          <div class="font-display font-bold text-base text-ink">My Bookings</div>
+          <div class="text-xs text-muted">Active digital passes synced to this browser</div>
+        </div>
+        <button id="close-bookings-btn" type="button" class="w-8 h-8 rounded-lg border border-hairline bg-paper hover:bg-hairline/60 text-sm">✕</button>
+      </div>
+      <div id="bookings-list" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT (100% SELF-CONTAINED)
+  ====================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+         1. STICKY NAVBAR SCROLL TRANSITION
+      ------------------------------------------------------------------- */
+      const mainNav = document.getElementById('main-nav');
+      function updateNavStyle() {
+        if (window.scrollY > 40) {
+          mainNav.classList.remove('nav-over-hero');
+          mainNav.classList.add('nav-scrolled');
+        } else {
+          mainNav.classList.add('nav-over-hero');
+          mainNav.classList.remove('nav-scrolled');
+        }
+      }
+      window.addEventListener('scroll', updateNavStyle, { passive: true });
+      updateNavStyle();
+
+      /* -------------------------------------------------------------------
+         2. HERO 60FPS LOOPING PARKING GARAGE ANIMATION (<canvas>)
+      ------------------------------------------------------------------- */
+      const heroCanvas = document.getElementById('hero-parking-canvas');
+      const ctx = heroCanvas.getContext('2d');
+      let heroPlaying = true;
+
+      const GW = 1280, GH = 720, LANE_Y = 360;
+      const BAY_COLS = 8, BAY_START_X = 240, BAY_W = 112, BAY_H = 160;
+      const TOP_BAY_Y = 125, BOT_BAY_Y = 435;
+      const HERO_CAR_COLORS = ['#F4F5F7', '#FF5C00', '#3B82F6', '#CBD5E1', '#DC2626', '#64748B', '#10B981'];
+
+      const heroBays = [];
+      for (let i = 0; i < BAY_COLS; i++) {
+        const cx = BAY_START_X + i * BAY_W + BAY_W / 2;
+        heroBays.push({ id: i, row: 'top', x: cx, y: TOP_BAY_Y + BAY_H / 2, state: 'open', car: null });
+        heroBays.push({ id: i + BAY_COLS, row: 'bot', x: cx, y: BOT_BAY_Y + BAY_H / 2, state: 'open', car: null });
+      }
+
+      const heroCars = [];
+      [0, 2, 5, 7, 9, 11, 14].forEach((idx, n) => {
+        const bay = heroBays[idx];
+        bay.state = 'occupied';
+        const car = {
+          x: bay.x, y: bay.y,
+          angle: bay.row === 'top' ? -Math.PI / 2 : Math.PI / 2,
+          color: HERO_CAR_COLORS[n % HERO_CAR_COLORS.length],
+          len: n % 3 === 0 ? 96 : 86,
+          wid: n % 3 === 0 ? 48 : 44,
+          phase: 'parked', bay, timer: 140 + Math.random() * 240, braking: false
+        };
+        bay.car = car;
+        heroCars.push(car);
+      });
+
+      let gateAngle = 0, spawnCooldown = 40;
+
+      function spawnEnteringCar() {
+        const openBays = heroBays.filter((b) => b.state === 'open');
+        if (openBays.length === 0) return;
+        const targetBay = openBays[Math.floor(Math.random() * openBays.length)];
+        targetBay.state = 'reserving';
+        heroCars.push({
+          x: -70, y: LANE_Y - 14, angle: 0,
+          color: HERO_CAR_COLORS[Math.floor(Math.random() * HERO_CAR_COLORS.length)],
+          len: Math.random() > 0.65 ? 96 : 86,
+          wid: Math.random() > 0.65 ? 48 : 44,
+          phase: 'entering', bay: targetBay, timer: 0, braking: false
+        });
+      }
+
+      function drawGarageCar(c) {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.angle);
+
+        if (c.phase !== 'parked') {
+          const beamGrad = ctx.createLinearGradient(c.len / 2, 0, c.len / 2 + 135, 0);
+          beamGrad.addColorStop(0, 'rgba(255, 248, 220, 0.38)');
+          beamGrad.addColorStop(1, 'rgba(255, 248, 220, 0)');
+          ctx.fillStyle = beamGrad;
+          ctx.beginPath();
+          ctx.moveTo(c.len / 2 - 4, -c.wid / 2 + 6);
+          ctx.lineTo(c.len / 2 + 135, -c.wid - 18);
+          ctx.lineTo(c.len / 2 + 135, c.wid + 18);
+          ctx.lineTo(c.len / 2 - 4, c.wid / 2 - 6);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
+        ctx.beginPath();
+        ctx.roundRect(-c.len / 2 - 4, -c.wid / 2 - 4, c.len + 8, c.wid + 8, 12);
+        ctx.fill();
+
+        ctx.fillStyle = c.color;
+        ctx.beginPath();
+        ctx.roundRect(-c.len / 2, -c.wid / 2, c.len, c.wid, 11);
+        ctx.fill();
+
+        ctx.fillStyle = '#0F172A';
+        ctx.beginPath();
+        ctx.roundRect(-c.len / 2 + 16, -c.wid / 2 + 5, c.len - 34, c.wid - 10, 6);
+        ctx.fill();
+
+        ctx.fillStyle = c.color;
+        ctx.beginPath();
+        ctx.roundRect(-c.len / 2 + 26, -c.wid / 2 + 8, c.len - 54, c.wid - 16, 4);
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFBEB';
+        ctx.fillRect(c.len / 2 - 4, -c.wid / 2 + 5, 4, 8);
+        ctx.fillRect(c.len / 2 - 4, c.wid / 2 - 13, 4, 8);
+
+        ctx.fillStyle = c.braking ? '#FF2E2E' : '#B91C1C';
+        ctx.fillRect(-c.len / 2, -c.wid / 2 + 5, 4, 9);
+        ctx.fillRect(-c.len / 2, c.wid / 2 - 14, 4, 9);
+        ctx.restore();
+      }
+
+      function updateAndDrawHeroGarage() {
+        if (heroPlaying) {
+          spawnCooldown--;
+          if (spawnCooldown <= 0 && heroCars.length < 11) {
+            spawnEnteringCar();
+            spawnCooldown = 120 + Math.random() * 90;
+          }
+
+          let carNearGate = false;
+          for (let i = heroCars.length - 1; i >= 0; i--) {
+            const c = heroCars[i];
+            if (c.x > -40 && c.x < 190 && c.phase === 'entering') carNearGate = true;
+
+            if (c.phase === 'entering') {
+              const dist = c.bay.x - c.x;
+              c.braking = dist < 110;
+              c.x += dist < 110 ? Math.max(1.2, dist * 0.03) : 2.8;
+              if (Math.abs(dist) < 4) { c.x = c.bay.x; c.phase = 'turningIn'; }
+            } else if (c.phase === 'turningIn') {
+              c.braking = true;
+              const targetAngle = c.bay.row === 'top' ? -Math.PI / 2 : Math.PI / 2;
+              c.angle += (targetAngle - c.angle) * 0.1;
+              c.y += (c.bay.y - c.y) * 0.065;
+              if (Math.abs(c.y - c.bay.y) < 1.5 && Math.abs(c.angle - targetAngle) < 0.04) {
+                c.y = c.bay.y; c.angle = targetAngle; c.phase = 'parked'; c.braking = false;
+                c.bay.state = 'occupied'; c.bay.car = c; c.timer = 220 + Math.random() * 240;
+              }
+            } else if (c.phase === 'parked') {
+              c.timer--;
+              if (c.timer <= 0) { c.phase = 'exitingBay'; c.bay.state = 'open'; c.bay.car = null; }
+            } else if (c.phase === 'exitingBay') {
+              c.braking = true;
+              const laneTargetY = LANE_Y + 14;
+              c.y += (laneTargetY - c.y) * 0.055;
+              c.angle += (0 - c.angle) * 0.08;
+              if (Math.abs(c.y - laneTargetY) < 2) { c.y = laneTargetY; c.angle = 0; c.phase = 'drivingOut'; c.braking = false; }
+            } else if (c.phase === 'drivingOut') {
+              c.x += 3.1;
+              if (c.x > GW + 110) heroCars.splice(i, 1);
+            }
+          }
+          gateAngle += ((carNearGate ? 1 : 0) - gateAngle) * 0.12;
+        }
+
+        const rect = heroCanvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (heroCanvas.width !== Math.round(rect.width * dpr) || heroCanvas.height !== Math.round(rect.height * dpr)) {
+          heroCanvas.width = Math.round(rect.width * dpr);
+          heroCanvas.height = Math.round(rect.height * dpr);
+        }
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        const scale = Math.max(rect.width / GW, rect.height / GH);
+        const offsetX = (rect.width - GW * scale) / 2;
+        const offsetY = (rect.height - GH * scale) / 2;
+
+        ctx.fillStyle = '#0B0F17';
+        ctx.fillRect(0, 0, rect.width, rect.height);
+        ctx.translate(offsetX, offsetY);
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = '#121824';
+        ctx.fillRect(0, LANE_Y - 72, GW, 144);
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([18, 18]);
+        ctx.beginPath(); ctx.moveTo(160, LANE_Y); ctx.lineTo(GW, LANE_Y); ctx.stroke();
+        ctx.setLineDash([]);
+
+        heroBays.forEach((b) => {
+          const left = b.x - BAY_W / 2;
+          const top = b.row === 'top' ? TOP_BAY_Y : BOT_BAY_Y;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(left + 4, top, BAY_W - 8, BAY_H);
+
+          const ledColor = b.state === 'open' ? '#10B981' : b.state === 'reserving' ? '#F59E0B' : '#EF4444';
+          const ledY = b.row === 'top' ? top + 10 : top + BAY_H - 14;
+          ctx.fillStyle = ledColor;
+          ctx.shadowColor = ledColor;
+          ctx.shadowBlur = 12;
+          ctx.fillRect(b.x - 18, ledY, 36, 4);
+          ctx.shadowBlur = 0;
+        });
+
+        ctx.fillStyle = '#1E293B';
+        ctx.fillRect(140, LANE_Y - 82, 18, 18);
+        ctx.save();
+        ctx.translate(149, LANE_Y - 64);
+        ctx.rotate(-gateAngle * 1.15);
+        ctx.fillStyle = '#FF5C00';
+        ctx.fillRect(-3, 0, 6, 62);
+        ctx.restore();
+
+        heroCars.forEach(drawGarageCar);
+        ctx.restore();
+        requestAnimationFrame(updateAndDrawHeroGarage);
+      }
+
+      document.getElementById('hero-video-toggle').addEventListener('click', () => {
+        heroPlaying = !heroPlaying;
+        document.getElementById('hero-video-label').textContent = heroPlaying ? 'Live Facility Feed · Pause' : 'Live Facility Feed · Play';
+        document.getElementById('hero-video-dot').className = heroPlaying ? 'w-2 h-2 rounded-full bg-emeraldWay' : 'w-2 h-2 rounded-full bg-amber-400';
+      });
+
+      /* -------------------------------------------------------------------
+         3. CONFIGURATION & STATE
+      ------------------------------------------------------------------- */
+      const FLOORS = {
+        P1: { title: 'P1 · Ground Express', meta: 'Clearance 2.35m · Direct Entry', clearance: '2.35m' },
+        P2: { title: 'P2 · Mezzanine Deck', meta: 'Clearance 2.30m · Covered Level', clearance: '2.30m' },
+        P3: { title: 'P3 · EV Fast-Charge Vault', meta: 'Clearance 2.40m · 22kW Chargers', clearance: '2.40m' }
+      };
+      const ROWS = ['A', 'B', 'C', 'D'];
+      const PLANS = {
+        '1h': { name: 'Hourly Flex', days: 0, unit: '/ hr', car: { standard: 49, suv: 49, ev: 49 }, bike: 19 },
+        '1d': { name: '1-Day All-Access', days: 1, unit: '/ day', car: { standard: 129, suv: 129, ev: 129 }, bike: 49 },
+        '1w': { name: '1-Week Vault', days: 7, unit: '/ wk', car: { standard: 599, suv: 699, ev: 799 }, bike: 299 }
+      };
+      const OCCUPIED_PALETTE = ['#F4F5F7', '#CBD5E1', '#3B82F6', '#64748B', '#1E3A8A', '#DC2626'];
+      const STORAGE_KEY = 'bookmypark_bookings_v2';
+
+      const state = {
+        hub: 'Jaipur · Sitapura Hub',
+        activeFloor: 'P1',
+        activeFilter: 'all',
+        vehicleType: 'sedan',
+        vehicleColorHex: '#FF5C00',
+        vehicleColorName: 'Signal Orange',
+        activePlan: '1d',
+        hourlyHours: 2,
+        selectedBayId: null,
+        cam: { rx: 46, rz: -22, scale: 0.90 },
+        xraySecurity: false,
+        addonWash: false,
+        addonBollard: false,
+        bookedPasses: [],
+        heroVClass: 'car',
+        pricingVClass: 'car'
+      };
+
+      const baysData = { P1: [], P2: [], P3: [] };
+      const stageViewport = document.getElementById('stage-viewport');
+      const deckSlab = document.getElementById('deck-slab');
+      const rotateSlider = document.getElementById('rotate-slider');
+      const rotateVal = document.getElementById('rotate-val');
+      const zoomVal = document.getElementById('zoom-val');
+      const tooltip = document.getElementById('bay-tooltip');
+      const plateInput = document.getElementById('plate-input');
+      const startDateInput = document.getElementById('start-date');
+      const bookingError = document.getElementById('booking-error');
+
+      function loadSavedBookings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) state.bookedPasses = JSON.parse(raw) || [];
+        } catch (e) { state.bookedPasses = []; }
+      }
+      function saveBookings() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.bookedPasses)); } catch (e) {}
+      }
+
+      function initBaysData() {
+        const occupiedSeeds = {
+          P1: new Set(['A01', 'A03', 'A06', 'B02', 'B05', 'C01', 'C04', 'D03', 'D06']),
+          P2: new Set(['A02', 'A04', 'B01', 'B03', 'B06', 'C02', 'C05', 'D01', 'D04']),
+          P3: new Set(['A01', 'A05', 'B02', 'B04', 'C03', 'C06', 'D02', 'D05'])
+        };
+        ['P1', 'P2', 'P3'].forEach((floor, fIdx) => {
+          baysData[floor] = [];
+          ROWS.forEach((row, rIdx) => {
+            for (let col = 1; col <= 6; col++) {
+              const code = `${row}0${col}`;
+              const id = `${floor}-${code}`;
+              let tier = 'standard';
+              if (floor === 'P3') tier = (row === 'A' || row === 'B' || col <= 4) ? 'ev' : 'suv';
+              else if (floor === 'P2') tier = (col === 1 || col === 6) ? 'suv' : (row === 'A' && (col === 3 || col === 4)) ? 'ev' : 'standard';
+              else tier = (row === 'B' && (col === 3 || col === 4)) ? 'ev' : (col === 1 || col === 6) ? 'suv' : 'standard';
+
+              const size = tier === 'suv' ? '2.8×5.4m' : tier === 'ev' ? '2.6×5.2m' : '2.4×5.0m';
+              const nearLift = (col === 3 || col === 4) && (row === 'A' || row === 'B');
+              const distMeters = 10 + Math.abs(col - 3.5) * 6 + rIdx * 5;
+              const isOccupied = occupiedSeeds[floor].has(code);
+              const carType = tier === 'ev' ? 'ev' : tier === 'suv' ? 'suv' : (col + rIdx + fIdx) % 3 === 0 ? 'suv' : 'sedan';
+              const carColor = OCCUPIED_PALETTE[(fIdx * 5 + rIdx * 3 + col) % OCCUPIED_PALETTE.length];
+
+              baysData[floor].push({
+                id, floor, row, code, tier, size, nearLift,
+                distance: `${Math.round(distMeters)}m to lift`,
+                status: isOccupied ? 'occupied' : 'available',
+                carType, carColor, bookedPlate: null
+              });
+            }
+          });
+        });
+
+        state.bookedPasses.forEach((p) => {
+          const bay = getBayById(p.bayId);
+          if (bay) {
+            bay.status = 'booked';
+            bay.carType = p.vehicleType || 'sedan';
+            bay.carColor = p.vehicleColorHex || '#FF5C00';
+            bay.bookedPlate = p.plate;
+          }
+        });
+      }
+
+      /* -------------------------------------------------------------------
+         4. SCULPTED AERODYNAMIC MULTI-SLICE 3D VEHICLES & EV PEDESTALS
+      ------------------------------------------------------------------- */
+      function shadeHex(hex, percent) {
+        const num = parseInt(hex.replace('#', ''), 16);
+        const r = Math.max(0, Math.min(255, (num >> 16) + Math.round(2.55 * percent)));
+        const g = Math.max(0, Math.min(255, ((num >> 8) & 0x00FF) + Math.round(2.55 * percent)));
+        const b = Math.max(0, Math.min(255, (num & 0x0000FF) + Math.round(2.55 * percent)));
+        return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+      }
+
+      function create3DCarHTML(type, colorHex, facingDown = true, isPreview = false, animClass = '') {
+        const rot = facingDown ? '180deg' : '0deg';
+        const cDark = shadeHex(colorHex, -26);
+        const cMid = shadeHex(colorHex, -10);
+        const cHi = shadeHex(colorHex, 12);
+
+        if (type === 'bike') {
+          const vars = `--w:22px;--l:58px;--rot:${rot};--car-mid:${cMid};`;
+          return `
+            <div class="car-3d type-bike ${isPreview ? 'is-preview' : ''} ${animClass}" style="${vars}">
+              <div class="car-ground-shadow" style="inset:-2px -3px;border-radius:12px;"></div>
+              <div class="body-slice" style="--z:3px;--br:11px;--bg:#111827;"></div>
+              <div class="body-slice" style="--z:6px;--br:11px;--bg:${cDark};"></div>
+              <div class="body-slice body-top" style="--z:10px;--br:10px;--bg:linear-gradient(180deg,${cHi},${colorHex});">
+                <svg class="car-svg-layer" viewBox="0 0 22 58">
+                  <rect x="8" y="1" width="6" height="10" rx="3" fill="#0F172A"/>
+                  <rect x="8" y="47" width="6" height="10" rx="3" fill="#0F172A"/>
+                  <rect x="1" y="12" width="20" height="3" rx="1.5" fill="#1E293B"/>
+                  <ellipse cx="11" cy="23" rx="6" ry="8" fill="${colorHex}" stroke="rgba(255,255,255,0.35)" stroke-width="0.8"/>
+                  <rect x="7" y="31" width="8" height="14" rx="4" fill="#1E293B"/>
+                  <rect x="8" y="5" width="6" height="2.5" rx="1" fill="#FEF3C7"/>
+                  <rect x="8" y="51" width="6" height="2" rx="1" fill="#EF4444"/>
+                </svg>
+              </div>
+            </div>
+          `;
+        }
+
+        const isSUV = type === 'suv';
+        const isEV = type === 'ev';
+        const w = isSUV ? 48 : 44;
+        const l = isSUV ? 76 : 74;
+        const br = isSUV ? '11px' : '15px';
+        const cabTop = isSUV ? '16px' : isEV ? '14px' : '17px';
+        const cabBot = isSUV ? '9px' : '14px';
+        const cabBr = isSUV ? '8px' : '12px';
+
+        const vars = `--w:${w}px;--l:${l}px;--br:${br};--cab-x:5px;--cab-top:${cabTop};--cab-bot:${cabBot};--cab-br:${cabBr};--rot:${rot};--car-mid:${cMid};`;
+
+        const topChassisSVG = `
+          <svg class="car-svg-layer" viewBox="0 0 44 74" preserveAspectRatio="none">
+            <line x1="11" y1="6" x2="13" y2="21" stroke="rgba(255,255,255,0.38)" stroke-width="0.9"/>
+            <line x1="33" y1="6" x2="31" y2="21" stroke="rgba(255,255,255,0.38)" stroke-width="0.9"/>
+            ${isEV
+              ? `<rect x="4" y="1.5" width="36" height="2.5" rx="1.2" fill="#E0F2FE"/>`
+              : `<path d="M5,3 Q9,1.5 14,3.5 L12,6 Q8,5 5,5.5 Z" fill="#FFFBEB"/>
+                 <path d="M39,3 Q35,1.5 30,3.5 L32,6 Q36,5 39,5.5 Z" fill="#FFFBEB"/>`
+            }
+            <rect x="5" y="70" width="34" height="2.6" rx="1.2" fill="#EF4444"/>
+          </svg>
+        `;
+
+        const cabinRoofSVG = isEV
+          ? `<svg class="car-svg-layer" viewBox="0 0 34 46" preserveAspectRatio="none">
+               <rect x="2" y="2" width="30" height="42" rx="8" fill="#0F172A"/>
+               <path d="M4,6 L30,6 L27,15 L7,15 Z" fill="#334155" opacity="0.65"/>
+               <rect x="12" y="38" width="10" height="2.5" rx="1.2" fill="#10B981"/>
+             </svg>`
+          : isSUV
+          ? `<svg class="car-svg-layer" viewBox="0 0 34 50" preserveAspectRatio="none">
+               <path d="M3,2 L31,2 L28,12 L6,12 Z" fill="#1E293B"/>
+               <rect x="5" y="13" width="24" height="29" rx="4" fill="${cHi}"/>
+               <rect x="6" y="15" width="2" height="25" rx="1" fill="#CBD5E1"/>
+               <rect x="26" y="15" width="2" height="25" rx="1" fill="#CBD5E1"/>
+               <path d="M6,43 L28,43 L30,48 L4,48 Z" fill="#1E293B"/>
+             </svg>`
+          : `<svg class="car-svg-layer" viewBox="0 0 34 44" preserveAspectRatio="none">
+               <path d="M3,2 L31,2 L28,12 L6,12 Z" fill="#1E293B"/>
+               <rect x="6" y="13" width="22" height="19" rx="5" fill="${cHi}"/>
+               <path d="M7,33 L27,33 L30,42 L4,42 Z" fill="#1E293B"/>
+             </svg>`;
+
+        return `
+          <div class="car-3d type-${type} ${isPreview ? 'is-preview' : ''} ${animClass}" style="${vars}">
+            <div class="car-ground-shadow"></div>
+            <div class="car-tire fl"></div><div class="car-tire fr"></div>
+            <div class="car-tire rl"></div><div class="car-tire rr"></div>
+            <div class="car-mirror ml"></div><div class="car-mirror mr"></div>
+
+            <div class="body-slice" style="--z:3px;--bg:${cDark};"></div>
+            <div class="body-slice" style="--z:6px;--bg:${cMid};"></div>
+            <div class="body-slice body-top" style="--z:10px;--bg:linear-gradient(180deg,${cHi} 0%,${colorHex} 55%,${cMid} 100%);">
+              ${topChassisSVG}
+            </div>
+
+            <div class="cabin-slice" style="--z:13px;--bg:#1E293B;"></div>
+            <div class="cabin-slice cabin-crown" style="--z:${isSUV ? '18px' : '16px'};--bg:${colorHex};">
+              ${cabinRoofSVG}
+            </div>
+          </div>
+        `;
+      }
+
+      function create3DEVPedestalHTML(facingDown) {
+        return `
+          <div class="ev-pedestal-3d ${facingDown ? 'pos-top' : 'pos-bottom'}">
+            <div class="ev-ped-slice" style="--z:2px;"></div>
+            <div class="ev-ped-slice" style="--z:6px;"></div>
+            <div class="ev-ped-slice" style="--z:10px;"></div>
+            <div class="ev-ped-cap"></div>
+          </div>
+        `;
+      }
+
+      /* -------------------------------------------------------------------
+         5. HELPERS & 3D CAMERA CONTROLS
+      ------------------------------------------------------------------- */
+      function formatINR(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
+      function addDays(dateStr, days) {
+        const d = new Date(dateStr + 'T00:00:00');
+        if (isNaN(d.getTime())) return '--';
+        d.setDate(d.getDate() + days);
+        return d.toISOString().split('T')[0];
+      }
+      function getBayById(id) {
+        if (!id) return null;
+        return (baysData[id.split('-')[0]] || []).find((b) => b.id === id) || null;
+      }
+      function getTierLabel(t) { return t === 'ev' ? 'EV 22kW' : t === 'suv' ? 'Wide SUV' : 'Standard'; }
+
+      function generateQRSVG(seedStr) {
+        let hash = 0;
+        for (let i = 0; i < seedStr.length; i++) { hash = ((hash << 5) - hash) + seedStr.charCodeAt(i); hash |= 0; }
+        const cells = 11;
+        let rects = '';
+        for (let y = 0; y < cells; y++) {
+          for (let x = 0; x < cells; x++) {
+            const corner = (x < 3 && y < 3) || (x >= cells - 3 && y < 3) || (x < 3 && y >= cells - 3);
+            if (corner || (((hash >> ((x * 3 + y * 5) % 24)) & 1) === 1)) {
+              rects += `<rect x="${x * 10}" y="${y * 10}" width="9" height="9" fill="#0F172A"/>`;
+            }
+          }
+        }
+        return `<svg viewBox="0 0 ${cells * 10} ${cells * 10}" class="w-full h-full">${rects}</svg>`;
+      }
+
+      function applyCameraTransform() {
+        deckSlab.style.transform = `rotateX(${state.cam.rx}deg) rotateZ(${state.cam.rz}deg) scale(${state.cam.scale})`;
+        rotateSlider.value = Math.round(state.cam.rz);
+        rotateVal.textContent = `${Math.round(state.cam.rz)}°`;
+        zoomVal.textContent = `${Math.round(state.cam.scale * 100)}%`;
+      }
+
+      function setCameraPreset(preset) {
+        if (preset === 'top') state.cam = { rx: 0, rz: 0, scale: 0.88 };
+        else if (preset === 'low') state.cam = { rx: 60, rz: -14, scale: 0.96 };
+        else state.cam = { rx: 46, rz: -22, scale: 0.90 };
+        applyCameraTransform();
+        document.querySelectorAll('.cam-btn').forEach((btn) => {
+          const active = btn.dataset.cam === preset;
+          btn.className = active
+            ? 'cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-ink shadow-sm'
+            : 'cam-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-muted hover:text-ink';
+        });
+      }
+
+      let isDragging = false, dragStartX = 0, dragStartY = 0, startRx = 0, startRz = 0;
+      stageViewport.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.bay-stall')) return;
+        isDragging = true; dragStartX = e.clientX; dragStartY = e.clientY;
+        startRx = state.cam.rx; startRz = state.cam.rz;
+        deckSlab.classList.add('dragging');
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        state.cam.rz = Math.max(-45, Math.min(45, startRz - (e.clientX - dragStartX) * 0.25));
+        state.cam.rx = Math.max(0, Math.min(64, startRx - (e.clientY - dragStartY) * 0.22));
+        applyCameraTransform();
+      });
+      window.addEventListener('pointerup', () => {
+        if (!isDragging) return;
+        isDragging = false; deckSlab.classList.remove('dragging');
+      });
+
+      /* -------------------------------------------------------------------
+         6. RENDER 3D DECK & BOOKING CONSOLE
+      ------------------------------------------------------------------- */
+      function matchesFilter(bay) {
+        if (state.activeFilter === 'all') return true;
+        if (state.activeFilter === 'available') return bay.status === 'available';
+        if (state.activeFilter === 'ev') return bay.tier === 'ev';
+        if (state.activeFilter === 'suv') return bay.tier === 'suv';
+        if (state.activeFilter === 'lift') return bay.nearLift;
+        return true;
+      }
+
+      function renderDeck(animateSelected = false) {
+        const floorBays = baysData[state.activeFloor];
+        document.getElementById('stage-level-title').textContent = FLOORS[state.activeFloor].title;
+        document.getElementById('stage-level-meta').textContent = FLOORS[state.activeFloor].meta;
+
+        let totalOpen = 0;
+        ['P1', 'P2', 'P3'].forEach((fl) => {
+          const open = baysData[fl].filter((b) => b.status === 'available').length;
+          totalOpen += open;
+          document.getElementById(`count-${fl}`).textContent = `(${open})`;
+          if (fl === state.activeFloor) {
+            document.getElementById('floor-stats-readout').textContent = `${fl}: ${open}/24 OPEN`;
+          }
+        });
+        document.getElementById('hero-open-count').textContent = totalOpen;
+
+        ROWS.forEach((row) => {
+          const rowEl = document.getElementById(`row-${row}`);
+          rowEl.innerHTML = '';
+          const facingDown = row === 'A' || row === 'B';
+
+          floorBays.filter((b) => b.row === row).forEach((bay) => {
+            const isSelected = state.selectedBayId === bay.id;
+            const isAvailable = bay.status === 'available';
+            const isBooked = bay.status === 'booked';
+            const isOccupied = bay.status === 'occupied';
+
+            const stall = document.createElement('button');
+            stall.type = 'button';
+            let borderClass = 'border-ink/20 bg-[#F3F2ED]';
+            if (bay.tier === 'ev') borderClass = 'border-emeraldWay/60 bg-emeraldWay/[0.04]';
+            else if (bay.tier === 'suv') borderClass = 'border-cobalt/50 bg-cobalt/[0.04]';
+
+            stall.className = [
+              'bay-stall h-[84px] sm:h-[92px] rounded-lg border-[1.5px] flex flex-col items-center justify-between p-1.5 text-left',
+              borderClass,
+              isAvailable ? 'is-available cursor-pointer' : 'cursor-default',
+              isSelected ? 'is-selected' : '',
+              isBooked ? 'is-booked' : '',
+              !matchesFilter(bay) ? 'is-dimmed' : ''
+            ].join(' ');
+
+            const tierIcon = bay.tier === 'ev' ? '<span class="text-emeraldWay">⚡</span>' : bay.tier === 'suv' ? '<span class="text-cobalt">↔</span>' : '';
+            stall.innerHTML = `
+              <div class="w-full flex items-center justify-between font-mono text-[10px] font-bold leading-none ${isSelected || isBooked ? 'text-brand' : 'text-ink/70'}">
+                <span>${bay.code}</span>${tierIcon}
+              </div>
+              <div class="w-full flex justify-center">
+                ${isBooked
+                  ? '<span class="px-1.5 py-0.5 rounded bg-brand text-white font-mono text-[8px] font-bold" style="transform:translateZ(26px);">YOURS</span>'
+                  : isAvailable && !isSelected
+                  ? `<span class="font-mono text-[9px] text-muted/70">${bay.tier === 'ev' ? '22kW' : bay.tier === 'suv' ? 'WIDE' : 'OPEN'}</span>`
+                  : ''}
+              </div>
+            `;
+
+            if (bay.tier === 'ev') stall.insertAdjacentHTML('beforeend', create3DEVPedestalHTML(facingDown));
+
+            if (isOccupied || isBooked) {
+              const s = document.createElement('div');
+              s.className = 'car-3d-stage';
+              s.innerHTML = create3DCarHTML(bay.carType, bay.carColor, facingDown, false, '');
+              stall.appendChild(s);
+            } else if (isSelected) {
+              const s = document.createElement('div');
+              s.className = 'car-3d-stage';
+              const anim = animateSelected ? (facingDown ? 'animate-park-bottom' : 'animate-park-top') : '';
+              s.innerHTML = create3DCarHTML(state.vehicleType, state.vehicleColorHex, facingDown, true, anim);
+              stall.appendChild(s);
+            }
+
+            stall.addEventListener('mouseenter', (e) => showTooltip(bay, e));
+            stall.addEventListener('mousemove', moveTooltip);
+            stall.addEventListener('mouseleave', () => tooltip.classList.add('hidden'));
+
+            if (isAvailable) {
+              stall.addEventListener('click', () => {
+                state.selectedBayId = bay.id;
+                bookingError.classList.add('hidden');
+                renderDeck(true);
+                updateConsole();
+              });
+            }
+            rowEl.appendChild(stall);
+          });
+        });
+      }
+
+      function showTooltip(bay, e) {
+        const plan = PLANS[state.activePlan];
+        const isBike = state.vehicleType === 'bike';
+        const price = isBike ? plan.bike : plan.car[bay.tier];
+        document.getElementById('tt-id').textContent = `${bay.floor} · ${bay.code}`;
+        const statusEl = document.getElementById('tt-status');
+        const plateRow = document.getElementById('tt-plate-row');
+
+        if (bay.status === 'available') {
+          statusEl.textContent = state.selectedBayId === bay.id ? 'Selected' : 'Open';
+          statusEl.className = `font-mono text-[10px] uppercase px-1.5 py-0.5 rounded ${state.selectedBayId === bay.id ? 'bg-brand text-white' : 'bg-emeraldWay text-white'}`;
+          plateRow.classList.add('hidden');
+        } else if (bay.status === 'booked') {
+          statusEl.textContent = 'Yours';
+          statusEl.className = 'font-mono text-[10px] uppercase px-1.5 py-0.5 rounded bg-brand text-white';
+          document.getElementById('tt-plate').textContent = bay.bookedPlate || '';
+          plateRow.classList.remove('hidden');
+        } else {
+          statusEl.textContent = 'Occupied';
+          statusEl.className = 'font-mono text-[10px] uppercase px-1.5 py-0.5 rounded bg-muted text-white';
+          plateRow.classList.add('hidden');
+        }
+
+        document.getElementById('tt-type').textContent = getTierLabel(bay.tier);
+        document.getElementById('tt-price').textContent = `${formatINR(price)} ${plan.unit}`;
+        tooltip.classList.remove('hidden');
+        moveTooltip(e);
+      }
+
+      function moveTooltip(e) {
+        let left = e.clientX + 14, top = e.clientY + 14;
+        if (left + 230 > window.innerWidth) left = e.clientX - 235;
+        if (top + 145 > window.innerHeight) top = e.clientY - 150;
+        tooltip.style.left = `${left}px`;
+        tooltip.style.top = `${top}px`;
+      }
+
+      function updateConsole() {
+        const plan = PLANS[state.activePlan];
+        const bay = getBayById(state.selectedBayId);
+        const isBike = state.vehicleType === 'bike';
+
+        document.querySelectorAll('.vtype-btn').forEach((btn) => {
+          const active = btn.dataset.vtype === state.vehicleType;
+          btn.className = active
+            ? 'vtype-btn py-2 rounded-xl border-2 border-ink bg-white text-xs font-bold text-ink transition-colors'
+            : 'vtype-btn py-2 rounded-xl border border-hairline bg-paper text-xs font-semibold text-muted hover:text-ink transition-colors';
+        });
+
+        document.getElementById('tab-price-1h').textContent = isBike ? '₹19/hr' : '₹49/hr';
+        document.getElementById('tab-price-1d').textContent = isBike ? '₹49/day' : '₹129/day';
+        document.getElementById('tab-price-1w').textContent = isBike ? '₹299/wk' : '₹599/wk';
+
+        document.querySelectorAll('.plan-tab').forEach((tab) => {
+          const active = tab.dataset.plan === state.activePlan;
+          tab.className = active
+            ? 'plan-tab py-2 px-1 rounded-lg text-center transition-all bg-ink text-white'
+            : 'plan-tab py-2 px-1 rounded-lg text-center transition-all text-muted hover:text-ink';
+        });
+
+        document.getElementById('console-perk-badge').classList.toggle('hidden', state.activePlan !== '1w');
+        document.getElementById('hours-stepper-row').classList.toggle('hidden', state.activePlan !== '1h');
+        document.getElementById('hours-val').textContent = `${state.hourlyHours}h`;
+
+        const unitBase = isBike ? plan.bike : plan.car.standard;
+        const basePrice = state.activePlan === '1h' ? unitBase * state.hourlyHours : unitBase;
+        let tierAddon = 0;
+
+        if (bay && bay.status === 'available') {
+          document.getElementById('sel-bay-empty').classList.add('hidden');
+          document.getElementById('sel-bay-details').classList.remove('hidden');
+          const badge = document.getElementById('sel-bay-badge');
+          badge.textContent = 'SELECTED';
+          badge.className = 'font-mono text-[10px] font-semibold px-2 py-0.5 rounded-md bg-brand/15 text-brand';
+          document.getElementById('sel-bay-id').textContent = `${bay.floor} · ${bay.code}`;
+          document.getElementById('sel-bay-tier').textContent = getTierLabel(bay.tier);
+          document.getElementById('sel-bay-size').textContent = bay.size;
+          document.getElementById('sel-bay-dist').textContent = bay.distance;
+          document.getElementById('sel-bay-clear').textContent = FLOORS[bay.floor].clearance;
+          if (!isBike && state.activePlan === '1w') {
+            tierAddon = plan.car[bay.tier] - plan.car.standard;
+          }
+        } else {
+          document.getElementById('sel-bay-empty').classList.remove('hidden');
+          document.getElementById('sel-bay-details').classList.add('hidden');
+          const badge = document.getElementById('sel-bay-badge');
+          badge.textContent = 'NONE';
+          badge.className = 'font-mono text-[10px] font-semibold px-2 py-0.5 rounded-md bg-hairline text-muted';
+        }
+
+        const washCost = state.activePlan === '1w' ? 0 : (isBike ? 99 : 299);
+        const bollardCost = state.activePlan === '1w' ? 0 : (isBike ? 49 : 99);
+
+        const washEl = document.getElementById('addon-wash-price');
+        washEl.textContent = washCost === 0 ? 'FREE' : `+₹${washCost}`;
+        washEl.className = `font-mono text-xs font-semibold ${washCost === 0 ? 'text-emeraldWay' : 'text-ink'}`;
+
+        const bollardEl = document.getElementById('addon-bollard-price');
+        bollardEl.textContent = bollardCost === 0 ? 'FREE' : `+₹${bollardCost}`;
+        bollardEl.className = `font-mono text-xs font-semibold ${bollardCost === 0 ? 'text-emeraldWay' : 'text-ink'}`;
+
+        document.getElementById('price-plan-label').textContent = state.activePlan === '1h'
+          ? `Hourly Flex (${state.hourlyHours}h · ${isBike ? 'Bike' : 'Car'})`
+          : `${plan.name} (${isBike ? 'Bike' : 'Car'})`;
+        document.getElementById('price-base').textContent = formatINR(basePrice);
+
+        const tierRow = document.getElementById('price-tier-row');
+        if (tierAddon > 0) {
+          tierRow.classList.remove('hidden');
+          document.getElementById('price-tier-label').textContent = `${getTierLabel(bay.tier)} Vault Tier`;
+          document.getElementById('price-tier').textContent = `+${formatINR(tierAddon)}`;
+        } else {
+          tierRow.classList.add('hidden');
+        }
+
+        let addonsTotal = 0;
+        const addonNames = [];
+        if (state.addonWash) { addonsTotal += washCost; addonNames.push('Eco Wash'); }
+        if (state.addonBollard) { addonsTotal += bollardCost; addonNames.push('Barricade Lock'); }
+
+        const addonsRow = document.getElementById('price-addons-row');
+        if (addonNames.length > 0) {
+          addonsRow.classList.remove('hidden');
+          document.getElementById('price-addons-label').textContent = addonNames.join(' + ');
+          document.getElementById('price-addons').textContent = addonsTotal > 0 ? `+${formatINR(addonsTotal)}` : 'FREE';
+        } else {
+          addonsRow.classList.add('hidden');
+        }
+
+        document.getElementById('price-total').textContent = formatINR(basePrice + tierAddon + addonsTotal);
+      }
+
+      /* -------------------------------------------------------------------
+         7. BOOKING SUBMISSION, PASS MODAL & MY BOOKINGS DRAWER
+      ------------------------------------------------------------------- */
+      document.getElementById('booking-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const bay = getBayById(state.selectedBayId);
+        if (!bay || bay.status !== 'available') {
+          bookingError.textContent = 'Please click an open bay on the 3D deck first.';
+          bookingError.classList.remove('hidden');
+          return;
+        }
+        const plate = plateInput.value.trim().toUpperCase();
+        if (plate.length < 4) {
+          bookingError.textContent = 'Please enter a valid license plate number.';
+          bookingError.classList.remove('hidden');
+          return;
+        }
+
+        bookingError.classList.add('hidden');
+        const plan = PLANS[state.activePlan];
+        const isBike = state.vehicleType === 'bike';
+        const unitBase = isBike ? plan.bike : plan.car.standard;
+        const base = state.activePlan === '1h' ? unitBase * state.hourlyHours : unitBase;
+        const tierAddon = (!isBike && state.activePlan === '1w') ? (plan.car[bay.tier] - plan.car.standard) : 0;
+        const washCost = state.addonWash ? (state.activePlan === '1w' ? 0 : (isBike ? 99 : 299)) : 0;
+        const bollardCost = state.addonBollard ? (state.activePlan === '1w' ? 0 : (isBike ? 49 : 99)) : 0;
+        const total = base + tierAddon + washCost + bollardCost;
+
+        const badges = ['4K CCTV', '24/7 Guard', 'ANPR Gate'];
+        if (state.addonWash || state.activePlan === '1w') badges.push('Eco Wash');
+        if (state.addonBollard || state.activePlan === '1w') badges.push('Barricade Lock');
+
+        const startDate = startDateInput.value;
+        const endDate = state.activePlan === '1h' ? `${startDate} (+${state.hourlyHours}h)` : addDays(startDate, plan.days);
+
+        const pass = {
+          ref: `BMP-${Math.floor(1000 + Math.random() * 9000)}`,
+          hub: state.hub,
+          bayId: bay.id,
+          floor: bay.floor,
+          code: bay.code,
+          tier: bay.tier,
+          planName: state.activePlan === '1h' ? `Hourly Flex (${state.hourlyHours}h)` : plan.name,
+          plate,
+          vehicleType: state.vehicleType,
+          vehicleColorHex: state.vehicleColorHex,
+          vehicleColorName: state.vehicleColorName,
+          badges,
+          pin: `${Math.floor(100 + Math.random() * 900)}-${Math.floor(100 + Math.random() * 900)}`,
+          startDate, endDate, total
+        };
+
+        bay.status = 'booked';
+        bay.carType = state.vehicleType;
+        bay.carColor = state.vehicleColorHex;
+        bay.bookedPlate = plate;
+        state.selectedBayId = null;
+
+        state.bookedPasses.unshift(pass);
+        saveBookings();
+        renderDeck(false);
+        updateConsole();
+        updateBookingsDrawer();
+        updateSimQuickChips();
+        openTicketModal(pass);
+      });
+
+      function openTicketModal(p) {
+        document.getElementById('tk-plan-name').textContent = p.planName;
+        document.getElementById('tk-bay-id').textContent = `${p.floor} · ${p.code}`;
+        document.getElementById('tk-hub-level').textContent = `${p.hub} · ${FLOORS[p.floor].title}`;
+        document.getElementById('tk-tier-badge').textContent = getTierLabel(p.tier);
+        document.getElementById('tk-amount').textContent = formatINR(p.total);
+        document.getElementById('tk-plate').textContent = p.plate;
+        document.getElementById('tk-pin').textContent = p.pin;
+        document.getElementById('tk-vehicle').textContent = `${p.vehicleType.toUpperCase()} · ${p.vehicleColorName}`;
+        document.getElementById('tk-dates').textContent = `${p.startDate} → ${p.endDate}`;
+        document.getElementById('tk-ref').textContent = `PASS: ${p.ref}`;
+        document.getElementById('tk-qr-container').innerHTML = generateQRSVG(p.ref + p.plate);
+        document.getElementById('tk-services').innerHTML = (p.badges || []).map((b) =>
+          `<span class="px-2 py-0.5 rounded-md bg-emeraldWay/10 text-emeraldWay font-mono text-[10px] font-semibold">${b}</span>`
+        ).join('');
+        document.getElementById('ticket-modal').classList.remove('hidden');
+      }
+
+      document.getElementById('close-ticket-btn').addEventListener('click', () => document.getElementById('ticket-modal').classList.add('hidden'));
+      document.getElementById('tk-done-btn').addEventListener('click', () => document.getElementById('ticket-modal').classList.add('hidden'));
+      document.getElementById('tk-print-btn').addEventListener('click', () => window.print());
+      document.getElementById('ticket-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'ticket-modal') document.getElementById('ticket-modal').classList.add('hidden');
+      });
+
+      function releaseBooking(ref) {
+        const idx = state.bookedPasses.findIndex((p) => p.ref === ref);
+        if (idx === -1) return;
+        const bay = getBayById(state.bookedPasses[idx].bayId);
+        if (bay) { bay.status = 'available'; bay.bookedPlate = null; }
+        state.bookedPasses.splice(idx, 1);
+        saveBookings();
+        renderDeck(false);
+        updateConsole();
+        updateBookingsDrawer();
+        updateSimQuickChips();
+      }
+
+      function updateBookingsDrawer() {
+        document.getElementById('bookings-badge').textContent = state.bookedPasses.length;
+        const list = document.getElementById('bookings-list');
+        if (state.bookedPasses.length === 0) {
+          list.innerHTML = `
+            <div class="text-center py-12 px-4 border border-dashed border-hairline rounded-2xl bg-white">
+              <div class="font-display font-semibold text-sm text-ink">No active bookings yet</div>
+              <div class="text-xs text-muted mt-1">Select any open bay on the 3D deck to lock your spot.</div>
+            </div>
+          `;
+          return;
+        }
+        list.innerHTML = '';
+        state.bookedPasses.forEach((p) => {
+          const card = document.createElement('div');
+          card.className = 'bg-white border border-hairline rounded-2xl p-4 space-y-2.5 shadow-sm';
+          card.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="font-mono font-bold text-lg text-ink">${p.floor} · ${p.code}</span>
+              <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-emeraldWay/15 text-emeraldWay">${p.ref}</span>
+            </div>
+            <div class="text-xs text-muted">${p.planName} · <strong class="font-mono text-ink">${p.plate}</strong></div>
+            <div class="font-mono text-[11px] text-muted">${p.startDate} → ${p.endDate}</div>
+            <div class="pt-2 grid grid-cols-3 gap-1.5">
+              <button type="button" class="view-btn py-1.5 rounded-lg border border-hairline bg-paper hover:bg-hairline/60 text-[11px] font-semibold text-ink">View Pass</button>
+              <button type="button" class="loc-btn py-1.5 rounded-lg bg-ink text-white text-[11px] font-semibold">Locate Bay</button>
+              <button type="button" class="rel-btn py-1.5 rounded-lg border border-danger/30 bg-danger/5 hover:bg-danger hover:text-white text-[11px] font-semibold text-danger transition-colors">Release Bay</button>
+            </div>
+          `;
+          card.querySelector('.view-btn').addEventListener('click', () => {
+            document.getElementById('bookings-drawer-overlay').classList.add('hidden');
+            openTicketModal(p);
+          });
+          card.querySelector('.loc-btn').addEventListener('click', () => {
+            document.getElementById('bookings-drawer-overlay').classList.add('hidden');
+            document.querySelector(`.floor-btn[data-floor="${p.floor}"]`).click();
+            document.getElementById('book').scrollIntoView({ behavior: 'smooth' });
+          });
+          card.querySelector('.rel-btn').addEventListener('click', () => releaseBooking(p.ref));
+          list.appendChild(card);
+        });
+      }
+
+      document.getElementById('open-bookings-btn').addEventListener('click', () => document.getElementById('bookings-drawer-overlay').classList.remove('hidden'));
+      document.getElementById('close-bookings-btn').addEventListener('click', () => document.getElementById('bookings-drawer-overlay').classList.add('hidden'));
+      document.getElementById('bookings-drawer-overlay').addEventListener('click', (e) => {
+        if (e.target.id === 'bookings-drawer-overlay') document.getElementById('bookings-drawer-overlay').classList.add('hidden');
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.getElementById('ticket-modal').classList.add('hidden');
+          document.getElementById('bookings-drawer-overlay').classList.add('hidden');
+        }
+      });
+
+      /* -------------------------------------------------------------------
+         8. ANPR GATE SIMULATOR
+      ------------------------------------------------------------------- */
+      function updateSimQuickChips() {
+        const container = document.getElementById('sim-quick-chips');
+        container.innerHTML = '';
+        state.bookedPasses.forEach((p) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'px-2.5 py-1 rounded-lg border border-brand/40 bg-brand/10 hover:bg-brand hover:text-white font-mono text-[11px] font-semibold text-brand transition-colors';
+          chip.textContent = `${p.plate} (${p.floor}-${p.code})`;
+          chip.addEventListener('click', () => {
+            document.getElementById('sim-plate-input').value = p.plate;
+            runGateSimulation();
+          });
+          container.appendChild(chip);
+        });
+        const unreg = document.createElement('button');
+        unreg.type = 'button';
+        unreg.className = 'px-2.5 py-1 rounded-lg border border-hairline bg-white hover:bg-hairline/50 font-mono text-[11px] text-muted hover:text-ink transition-colors';
+        unreg.textContent = 'Unregistered (DL-01-AB-9999)';
+        unreg.addEventListener('click', () => {
+          document.getElementById('sim-plate-input').value = 'DL-01-AB-9999';
+          runGateSimulation();
+        });
+        container.appendChild(unreg);
+      }
+
+      let simTimer = null;
+      function runGateSimulation() {
+        const plate = document.getElementById('sim-plate-input').value.trim().toUpperCase();
+        const log = document.getElementById('sim-log');
+        const ledStatus = document.getElementById('sim-led-status');
+        const ledText = document.getElementById('sim-led-text');
+        const preview = document.getElementById('sim-plate-preview');
+        const speed = document.getElementById('sim-read-speed');
+        const scanLine = document.getElementById('sim-scan-line');
+        const arm = document.getElementById('sim-barrier-arm');
+        const light = document.getElementById('sim-barrier-light');
+        const bState = document.getElementById('sim-barrier-state');
+
+        if (!plate) { log.textContent = '> Enter a license plate to verify.'; return; }
+        if (simTimer) clearTimeout(simTimer);
+
+        arm.classList.remove('open');
+        light.className = 'w-3 h-3 rounded-full bg-amber-400 transition-colors';
+        bState.textContent = 'SCANNING';
+        scanLine.classList.remove('hidden');
+        preview.textContent = plate;
+        speed.textContent = 'SCANNING PLATE...';
+        ledStatus.textContent = '● SCANNING';
+        ledStatus.className = 'text-amber-400';
+        ledText.textContent = 'VERIFYING RESERVATION...';
+        log.textContent = `> Capturing optical plate [${plate}]...`;
+
+        simTimer = setTimeout(() => {
+          scanLine.classList.add('hidden');
+          const match = state.bookedPasses.find((p) => p.plate === plate);
+          if (match) {
+            speed.textContent = 'VERIFIED IN 0.38s';
+            arm.classList.add('open');
+            light.className = 'w-3 h-3 rounded-full bg-emeraldWay transition-colors';
+            bState.textContent = 'OPEN';
+            ledStatus.textContent = '● WELCOME';
+            ledStatus.className = 'text-emerald-400';
+            ledText.textContent = `ACCESS GRANTED · PROCEED TO ${match.floor} · BAY ${match.code}`;
+            log.textContent = `> Pass ${match.ref} verified. Barrier lifted & bay bollard lowered.`;
+          } else {
+            speed.textContent = 'ACCESS DENIED';
+            arm.classList.remove('open');
+            light.className = 'w-3 h-3 rounded-full bg-danger transition-colors';
+            bState.textContent = 'LOCKED';
+            ledStatus.textContent = '● DENIED';
+            ledStatus.className = 'text-red-400';
+            ledText.textContent = `NO BOOKING FOUND FOR ${plate} — RESERVE ONLINE`;
+            log.textContent = `> Plate [${plate}] not found in active bookings. Barrier remains locked.`;
+          }
+        }, 650);
+      }
+
+      /* -------------------------------------------------------------------
+         9. EVENT WIRING & INITIALIZATION
+      ------------------------------------------------------------------- */
+      document.getElementById('hub-selector').addEventListener('change', (e) => {
+        state.hub = e.target.value;
+        document.getElementById('hero-hub-name').textContent = state.hub;
+      });
+
+      document.querySelectorAll('.hero-vclass-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.heroVClass = btn.dataset.heroVclass;
+          document.querySelectorAll('.hero-vclass-btn').forEach((b) => {
+            const active = b.dataset.heroVclass === state.heroVClass;
+            b.className = active
+              ? 'hero-vclass-btn px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-white text-ink transition-colors'
+              : 'hero-vclass-btn px-3.5 py-2.5 rounded-lg text-xs font-semibold text-white/75 hover:text-white transition-colors';
+          });
+        });
+      });
+
+      document.getElementById('hero-quick-book-btn').addEventListener('click', () => {
+        state.vehicleType = state.heroVClass === 'bike' ? 'bike' : 'sedan';
+        state.activePlan = document.getElementById('hero-plan-select').value;
+        updateConsole();
+        renderDeck(false);
+        document.getElementById('book').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      document.querySelectorAll('.floor-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeFloor = btn.dataset.floor;
+          document.querySelectorAll('.floor-btn').forEach((b) => {
+            const active = b.dataset.floor === state.activeFloor;
+            b.className = active
+              ? 'floor-btn px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors bg-ink text-white border-ink'
+              : 'floor-btn px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors bg-paper text-muted border-hairline hover:text-ink';
+          });
+          renderDeck(false);
+        });
+      });
+
+      document.querySelectorAll('.cam-btn').forEach((btn) => btn.addEventListener('click', () => setCameraPreset(btn.dataset.cam)));
+      rotateSlider.addEventListener('input', (e) => { state.cam.rz = Number(e.target.value); applyCameraTransform(); });
+      document.getElementById('zoom-in-btn').addEventListener('click', () => { state.cam.scale = Math.min(1.15, +(state.cam.scale + 0.08).toFixed(2)); applyCameraTransform(); });
+      document.getElementById('zoom-out-btn').addEventListener('click', () => { state.cam.scale = Math.max(0.65, +(state.cam.scale - 0.08).toFixed(2)); applyCameraTransform(); });
+      document.getElementById('reset-cam-btn').addEventListener('click', () => setCameraPreset('iso'));
+
+      document.getElementById('toggle-xray-btn').addEventListener('click', (e) => {
+        state.xraySecurity = !state.xraySecurity;
+        deckSlab.classList.toggle('xray-active', state.xraySecurity);
+        e.currentTarget.className = state.xraySecurity
+          ? 'px-3 py-1.5 rounded-xl text-xs font-semibold border border-emeraldWay bg-emeraldWay text-white transition-colors flex items-center gap-1.5'
+          : 'px-3 py-1.5 rounded-xl text-xs font-semibold border border-emeraldWay/40 bg-emeraldWay/10 text-emeraldWay hover:bg-emeraldWay hover:text-white transition-colors flex items-center gap-1.5';
+      });
+
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeFilter = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach((b) => {
+            const active = b.dataset.filter === state.activeFilter;
+            b.className = active
+              ? 'filter-btn px-3 py-1 rounded-lg text-xs font-medium bg-ink text-white'
+              : 'filter-btn px-3 py-1 rounded-lg text-xs font-medium bg-white border border-hairline text-muted hover:text-ink';
+          });
+          renderDeck(false);
+        });
+      });
+
+      document.querySelectorAll('.vtype-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.vehicleType = btn.dataset.vtype;
+          updateConsole();
+          renderDeck(false);
+        });
+      });
+
+      document.querySelectorAll('.finish-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.vehicleColorHex = btn.dataset.hex;
+          state.vehicleColorName = btn.dataset.name;
+          document.getElementById('finish-name-label').textContent = btn.dataset.name;
+          document.querySelectorAll('.finish-btn').forEach((b) => {
+            b.className = b === btn
+              ? 'finish-btn flex flex-col items-center gap-1 py-1.5 rounded-lg border-2 border-ink bg-white text-[10px] font-semibold text-ink'
+              : 'finish-btn flex flex-col items-center gap-1 py-1.5 rounded-lg border border-hairline bg-white text-[10px] text-muted hover:text-ink';
+          });
+          renderDeck(false);
+        });
+      });
+
+      document.querySelectorAll('.plan-tab').forEach((tab) => {
+        tab.addEventListener('click', () => { state.activePlan = tab.dataset.plan; updateConsole(); });
+      });
+
+      document.getElementById('hours-dec-btn').addEventListener('click', () => {
+        state.hourlyHours = Math.max(1, state.hourlyHours - 1);
+        updateConsole();
+      });
+      document.getElementById('hours-inc-btn').addEventListener('click', () => {
+        state.hourlyHours = Math.min(12, state.hourlyHours + 1);
+        updateConsole();
+      });
+
+      document.getElementById('addon-wash').addEventListener('change', (e) => { state.addonWash = e.target.checked; updateConsole(); });
+      document.getElementById('addon-bollard').addEventListener('change', (e) => { state.addonBollard = e.target.checked; updateConsole(); });
+
+      document.querySelectorAll('.pricing-vclass-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.pricingVClass = btn.dataset.pricingVclass;
+          const isBike = state.pricingVClass === 'bike';
+          document.getElementById('card-price-1h').textContent = isBike ? '₹19' : '₹49';
+          document.getElementById('card-price-1d').textContent = isBike ? '₹49' : '₹129';
+          document.getElementById('card-price-1w').textContent = isBike ? '₹299' : '₹599';
+          document.querySelectorAll('.pricing-vclass-btn').forEach((b) => {
+            const active = b.dataset.pricingVclass === state.pricingVClass;
+            b.className = active
+              ? 'pricing-vclass-btn px-4 py-2 rounded-lg text-xs font-semibold bg-ink text-white transition-colors'
+              : 'pricing-vclass-btn px-4 py-2 rounded-lg text-xs font-semibold text-muted hover:text-ink transition-colors';
+          });
+        });
+      });
+
+      document.querySelectorAll('.select-plan-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.vehicleType = state.pricingVClass === 'bike' ? 'bike' : 'sedan';
+          state.activePlan = btn.dataset.selectPlan;
+          updateConsole();
+          renderDeck(false);
+          document.getElementById('book').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      document.getElementById('sim-trigger-btn').addEventListener('click', runGateSimulation);
+
+      /* FAQ Accordion Single-Open Toggle */
+      const faqItems = document.querySelectorAll('#faq-list .faq-item');
+      faqItems.forEach((item) => {
+        const trigger = item.querySelector('.faq-trigger');
+        const symbol = item.querySelector('.faq-symbol');
+        trigger.addEventListener('click', () => {
+          const isCurrentlyActive = item.classList.contains('is-active');
+          faqItems.forEach((other) => {
+            other.classList.remove('is-active');
+            other.querySelector('.faq-trigger').setAttribute('aria-expanded', 'false');
+            other.querySelector('.faq-symbol').textContent = '+';
+          });
+          if (!isCurrentlyActive) {
+            item.classList.add('is-active');
+            trigger.setAttribute('aria-expanded', 'true');
+            symbol.textContent = '−';
+          }
+        });
+      });
+
+      window.addEventListener('load', () => {
+        loadSavedBookings();
+        initBaysData();
+        startDateInput.value = new Date().toISOString().split('T')[0];
+        applyCameraTransform();
+        renderDeck(false);
+        updateConsole();
+        updateBookingsDrawer();
+        updateSimQuickChips();
+        updateAndDrawHeroGarage();
+      });
+    })();
+  </script>
+</body>
+</html>
