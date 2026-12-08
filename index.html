@@ -751,9 +751,13 @@
             <div class="absolute top-3 right-3 z-20 pointer-events-none bg-white/95 border border-hairline rounded-lg px-2.5 py-1 text-[10px] font-medium text-muted shadow-sm">
               Drag to orbit · Click any open bay
             </div>
+            <div id="route-guidance-pill" class="hidden absolute bottom-3 left-3 z-20 pointer-events-none bg-obsidian/90 text-white border border-emeraldWay/40 rounded-lg px-3 py-1.5 font-mono text-[11px] shadow-md flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emeraldWay animate-pulse"></span>
+              <span id="route-guidance-text">Entry → Left Ramp → Upper Aisle → Bay A02</span>
+            </div>
 
             <!-- 3D Deck Slab -->
-            <div id="deck-slab" class="deck-slab relative bg-[#FAF9F6] border-2 border-ink rounded-2xl p-4 sm:p-5 w-[640px] sm:w-[700px] shrink-0">
+            <div id="deck-slab" class="deck-slab relative bg-[#FAF9F6] border-2 border-ink rounded-2xl p-4 sm:p-5 w-[680px] sm:w-[760px] shrink-0">
               <!-- Glowing Pathfinding Route Overlay -->
               <svg id="pathfinding-svg" class="absolute inset-0 w-full h-full pointer-events-none z-20" style="transform: translateZ(16px);"></svg>
               <!-- 4 Corner 360° 4K CCTV Vision Cones -->
@@ -764,7 +768,7 @@
 
               <!-- Facility Perimeter Strip -->
               <div class="grid grid-cols-12 gap-2 mb-3 items-center font-mono text-[10px] font-semibold">
-                <div class="xray-highlight col-span-4 bg-emeraldWay/10 border border-emeraldWay/40 text-emeraldWay rounded-lg px-2.5 py-1.5 flex items-center justify-between transition-shadow">
+                <div id="entry-gate-box" class="xray-highlight col-span-4 bg-emeraldWay/10 border border-emeraldWay/40 text-emeraldWay rounded-lg px-2.5 py-1.5 flex items-center justify-between transition-shadow">
                   <span class="flex items-center gap-1.5"><span class="w-2.5 h-2 rounded-sm barricade-stripe inline-block"></span>ENTRY BARRICADE</span>
                   <span class="text-[9px] opacity-80">ANPR</span>
                 </div>
@@ -772,26 +776,67 @@
                   <span>↑ LIFT CORE</span>
                   <span class="px-1.5 py-0.5 rounded bg-emeraldWay/25 text-emerald-300 text-[9px]">24/7 GUARD</span>
                 </div>
-                <div class="xray-highlight col-span-4 bg-paper border border-hairline text-ink rounded-lg px-2.5 py-1.5 flex items-center justify-between transition-shadow">
+                <div id="exit-gate-box" class="xray-highlight col-span-4 bg-paper border border-hairline text-ink rounded-lg px-2.5 py-1.5 flex items-center justify-between transition-shadow">
                   <span class="text-[9px] text-cobalt font-bold">ECO WASH</span>
                   <span class="flex items-center gap-1.5">EXIT<span class="w-2.5 h-2 rounded-sm barricade-stripe inline-block"></span></span>
                 </div>
               </div>
 
-              <!-- North Rows A & B -->
-              <div id="row-A" class="grid grid-cols-6 gap-2 mb-2"></div>
-              <div id="row-B" class="grid grid-cols-6 gap-2"></div>
+              <!-- Real Architectural Parking Lot: Left Entry Ramp + Aisles/Bays + Right Exit Ramp -->
+              <div class="flex items-stretch gap-2.5">
+                <!-- Left Vertical Entry Ramp -->
+                <div id="left-entry-ramp" class="drive-lane-bar w-9 shrink-0 rounded-lg bg-[#E9E7E0] border border-dashed border-ink/20 flex flex-col items-center justify-between py-3 font-mono text-[10px] font-bold text-emeraldWay">
+                  <span>↓</span>
+                  <span class="[writing-mode:vertical-rl] rotate-180 tracking-widest text-[8px] text-muted">ENTRY RAMP</span>
+                  <span>↓</span>
+                </div>
 
-              <!-- Central Drive Lane with Ultrasonic IoT Sensors -->
-              <div class="drive-lane-bar my-3 py-2 px-4 bg-[#E9E7E0] border-y border-dashed border-ink/20 rounded-lg flex items-center justify-between font-mono text-[10px] font-medium text-muted">
-                <span class="flex items-center gap-2"><span class="iot-sensor-dot"></span>→ DRIVE LANE</span>
-                <span class="flex items-center gap-2"><span class="iot-sensor-dot"></span>ULTRASONIC IOT SENSORS<span class="iot-sensor-dot"></span></span>
-                <span class="flex items-center gap-2">4K CCTV →<span class="iot-sensor-dot"></span></span>
+                <!-- Center Parking Aisles & Bays -->
+                <div class="flex-1 flex flex-col">
+                  <!-- Row A (faces down onto Upper Drive Lane) -->
+                  <div id="row-A" class="grid grid-cols-6 gap-2"></div>
+
+                  <!-- Upper Drive Lane (serves Row A & Row B) -->
+                  <div id="upper-drive-lane" class="drive-lane-bar my-2 py-1.5 px-3 bg-[#E9E7E0] border-y border-dashed border-ink/25 rounded-lg flex items-center justify-between font-mono text-[9px] font-semibold text-muted">
+                    <span class="flex items-center gap-1.5"><span class="iot-sensor-dot"></span>→ UPPER AISLE</span>
+                    <span class="flex items-center gap-1.5"><span class="iot-sensor-dot"></span>ULTRASONIC IOT SENSORS<span class="iot-sensor-dot"></span></span>
+                    <span>→</span>
+                  </div>
+
+                  <!-- Row B (faces up onto Upper Drive Lane) -->
+                  <div id="row-B" class="grid grid-cols-6 gap-2"></div>
+
+                  <!-- Center Wheel-Stop Curb Divider -->
+                  <div class="my-1.5 h-2 rounded-full bg-ink/10 border border-ink/15 flex items-center justify-around px-4">
+                    <span class="w-5 h-0.5 rounded-full bg-amber-500/70"></span>
+                    <span class="w-5 h-0.5 rounded-full bg-amber-500/70"></span>
+                    <span class="w-5 h-0.5 rounded-full bg-amber-500/70"></span>
+                    <span class="w-5 h-0.5 rounded-full bg-amber-500/70"></span>
+                    <span class="w-5 h-0.5 rounded-full bg-amber-500/70"></span>
+                    <span class="w-5 h-0.5 rounded-full bg-amber-500/70"></span>
+                  </div>
+
+                  <!-- Row C (faces down onto Lower Drive Lane) -->
+                  <div id="row-C" class="grid grid-cols-6 gap-2"></div>
+
+                  <!-- Lower Drive Lane (serves Row C & Row D) -->
+                  <div id="lower-drive-lane" class="drive-lane-bar my-2 py-1.5 px-3 bg-[#E9E7E0] border-y border-dashed border-ink/25 rounded-lg flex items-center justify-between font-mono text-[9px] font-semibold text-muted">
+                    <span class="flex items-center gap-1.5"><span class="iot-sensor-dot"></span>→ LOWER AISLE</span>
+                    <span class="flex items-center gap-1.5">4K AI CCTV<span class="iot-sensor-dot"></span></span>
+                    <span>→</span>
+                  </div>
+
+                  <!-- Row D (faces up onto Lower Drive Lane) -->
+                  <div id="row-D" class="grid grid-cols-6 gap-2"></div>
+                </div>
+
+                <!-- Right Vertical Exit Ramp -->
+                <div id="right-exit-ramp" class="drive-lane-bar w-9 shrink-0 rounded-lg bg-[#E9E7E0] border border-dashed border-ink/20 flex flex-col items-center justify-between py-3 font-mono text-[10px] font-bold text-brand">
+                  <span>↑</span>
+                  <span class="[writing-mode:vertical-rl] tracking-widest text-[8px] text-muted">EXIT RAMP</span>
+                  <span>↑</span>
+                </div>
               </div>
-
-              <!-- South Rows C & D -->
-              <div id="row-C" class="grid grid-cols-6 gap-2 mb-2"></div>
-              <div id="row-D" class="grid grid-cols-6 gap-2"></div>
             </div>
 
             <!-- Hover Tooltip -->
@@ -1747,7 +1792,7 @@
         activePlan: '1d',
         hourlyHours: 2,
         selectedBayId: null,
-        cam: { rx: 46, rz: -22, scale: 0.90 },
+        cam: { rx: 44, rz: -20, scale: 0.84 },
         xraySecurity: false,
         nightVault: false,
         soundEnabled: false,
@@ -2046,9 +2091,9 @@
       }
 
       function setCameraPreset(preset) {
-        if (preset === 'top') state.cam = { rx: 0, rz: 0, scale: 0.88 };
-        else if (preset === 'low') state.cam = { rx: 60, rz: -14, scale: 0.96 };
-        else state.cam = { rx: 46, rz: -22, scale: 0.90 };
+        if (preset === 'top') state.cam = { rx: 0, rz: 0, scale: 0.84 };
+        else if (preset === 'low') state.cam = { rx: 58, rz: -14, scale: 0.90 };
+        else state.cam = { rx: 44, rz: -20, scale: 0.84 };
         applyCameraTransform();
         document.querySelectorAll('.cam-btn').forEach((btn) => {
           const active = btn.dataset.cam === preset;
@@ -2107,7 +2152,7 @@
         ROWS.forEach((row) => {
           const rowEl = document.getElementById(`row-${row}`);
           rowEl.innerHTML = '';
-          const facingDown = row === 'A' || row === 'B';
+          const facingDown = row === 'A' || row === 'C';
 
           floorBays.filter((b) => b.row === row).forEach((bay) => {
             const isSelected = state.selectedBayId === bay.id;
@@ -2122,7 +2167,7 @@
             else if (bay.tier === 'suv') borderClass = 'border-cobalt/50 bg-cobalt/[0.04]';
 
             stall.className = [
-              'bay-stall h-[84px] sm:h-[92px] rounded-lg border-[1.5px] flex flex-col items-center justify-between p-1.5 text-left',
+              'bay-stall h-[80px] sm:h-[84px] rounded-lg border-[1.5px] flex flex-col items-center justify-between p-1.5 text-left',
               borderClass,
               isAvailable ? 'is-available cursor-pointer' : 'cursor-default',
               isSelected ? 'is-selected' : '',
@@ -2178,38 +2223,74 @@
         renderPathfindingRoute();
       }
 
+      function getOffsetInDeck(el) {
+        let x = 0, y = 0, curr = el;
+        while (curr && curr !== deckSlab) {
+          x += curr.offsetLeft;
+          y += curr.offsetTop;
+          curr = curr.offsetParent;
+        }
+        return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+      }
+
       function renderPathfindingRoute() {
         const svg = document.getElementById('pathfinding-svg');
+        const pill = document.getElementById('route-guidance-pill');
+        const pillText = document.getElementById('route-guidance-text');
         if (!svg) return;
         const bay = getBayById(state.selectedBayId);
         if (!bay || bay.floor !== state.activeFloor) {
           svg.innerHTML = '';
+          if (pill) pill.classList.add('hidden');
           return;
         }
-        const slabW = deckSlab.clientWidth || 700;
-        const slabH = deckSlab.clientHeight || 480;
+        const slabW = deckSlab.clientWidth || 760;
+        const slabH = deckSlab.clientHeight || 520;
         svg.setAttribute('viewBox', `0 0 ${slabW} ${slabH}`);
 
-        const laneEl = deckSlab.querySelector('.drive-lane-bar');
-        const laneY = laneEl ? (laneEl.offsetTop + laneEl.offsetHeight / 2) : slabH * 0.52;
-        const entryX = 88;
-        const entryY = 26;
-
+        const rampEl = document.getElementById('left-entry-ramp');
+        const isUpperAisle = bay.row === 'A' || bay.row === 'B';
+        const laneEl = document.getElementById(isUpperAisle ? 'upper-drive-lane' : 'lower-drive-lane');
         const col = parseInt(bay.code.slice(1), 10) - 1;
         const rowEl = document.getElementById(`row-${bay.row}`);
         const targetBtn = rowEl ? rowEl.children[col] : null;
-        if (!targetBtn) { svg.innerHTML = ''; return; }
+        if (!rampEl || !laneEl || !targetBtn) { svg.innerHTML = ''; return; }
 
-        const bayX = rowEl.offsetLeft + targetBtn.offsetLeft + targetBtn.offsetWidth / 2;
-        const bayY = rowEl.offsetTop + targetBtn.offsetTop + targetBtn.offsetHeight / 2;
+        const rampRect = getOffsetInDeck(rampEl);
+        const laneRect = getOffsetInDeck(laneEl);
+        const bayRect = getOffsetInDeck(targetBtn);
 
-        const d = `M ${entryX} ${entryY} L ${entryX} ${laneY} L ${bayX} ${laneY} L ${bayX} ${bayY}`;
+        const entryX = rampRect.x + rampRect.w / 2;
+        const entryY = Math.max(24, rampRect.y - 6);
+        const laneY = laneRect.y + laneRect.h / 2;
+        const bayX = bayRect.x + bayRect.w / 2;
+        const bayCenterY = bayRect.y + bayRect.h / 2;
+        const turnDir = (bay.row === 'A' || bay.row === 'C') ? -1 : 1;
+        const r = 14;
+
+        // Smooth rounded route: Entry Barricade -> Left Ramp -> Upper/Lower Drive Aisle -> Target Bay
+        const d = [
+          `M ${entryX} ${entryY}`,
+          `L ${entryX} ${laneY - r}`,
+          `Q ${entryX} ${laneY} ${entryX + r} ${laneY}`,
+          `L ${bayX - r} ${laneY}`,
+          `Q ${bayX} ${laneY} ${bayX} ${laneY + turnDir * r}`,
+          `L ${bayX} ${bayCenterY}`
+        ].join(' ');
+
         svg.innerHTML = `
-          <path d="${d}" fill="none" stroke="rgba(16, 185, 129, 0.25)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="${d}" fill="none" stroke="rgba(16, 185, 129, 0.28)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="${d}" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="pathfinding-line"/>
-          <circle cx="${entryX}" cy="${entryY}" r="5" fill="#10B981"/>
-          <circle cx="${bayX}" cy="${bayY}" r="6" fill="#FF5C00" stroke="#FFFFFF" stroke-width="2"/>
+          <circle cx="${entryX}" cy="${entryY}" r="5" fill="#10B981" stroke="#FFFFFF" stroke-width="1.5"/>
+          <circle cx="${bayX}" cy="${bayCenterY}" r="6" fill="#FF5C00" stroke="#FFFFFF" stroke-width="2"/>
         `;
+
+        if (pill && pillText) {
+          const aisleName = isUpperAisle ? 'Upper Aisle' : 'Lower Aisle';
+          const turnLabel = (bay.row === 'A' || bay.row === 'C') ? 'Turn Left' : 'Turn Right';
+          pillText.textContent = `Entry Gate → Left Ramp → ${aisleName} → ${turnLabel} into ${bay.code}`;
+          pill.classList.remove('hidden');
+        }
       }
 
       function showTooltip(bay, e) {
