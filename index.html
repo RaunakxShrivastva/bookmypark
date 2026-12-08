@@ -92,7 +92,13 @@
         0 10px 0 0 #0F172A;
     }
     .deck-slab.dragging { transition: none; }
-    #row-A, #row-B, #row-C, #row-D { transform-style: preserve-3d; }
+    #row-A, #row-B, #row-C, #row-D, .deck-3d-preserve {
+      transform-style: preserve-3d;
+    }
+    #row-A, #row-B, #row-C, #row-D {
+      position: relative;
+      z-index: 30;
+    }
 
     /* Individual Parking Bay Stall */
     .bay-stall {
@@ -743,7 +749,7 @@
           </div>
 
           <!-- CSS 3D Interactive Stage Viewport -->
-          <div id="stage-viewport" class="stage-viewport drafting-grid relative h-[480px] sm:h-[540px] flex items-center justify-center cursor-grab active:cursor-grabbing">
+          <div id="stage-viewport" class="stage-viewport drafting-grid relative h-[520px] sm:h-[580px] flex items-center justify-center cursor-grab active:cursor-grabbing">
             <div class="absolute top-3 left-3 z-20 pointer-events-none bg-white/95 border border-hairline rounded-lg px-3 py-1.5 text-[11px] shadow-sm">
               <div id="stage-level-title" class="font-display font-bold text-ink">P1 · Ground Express</div>
               <div id="stage-level-meta" class="text-muted text-[10px]">Clearance 2.35m · Direct Entry</div>
@@ -759,7 +765,7 @@
             <!-- 3D Deck Slab -->
             <div id="deck-slab" class="deck-slab relative bg-[#FAF9F6] border-2 border-ink rounded-2xl p-4 sm:p-5 w-[680px] sm:w-[760px] shrink-0">
               <!-- Glowing Pathfinding Route Overlay -->
-              <svg id="pathfinding-svg" class="absolute inset-0 w-full h-full pointer-events-none z-20" style="transform: translateZ(16px);"></svg>
+              <svg id="pathfinding-svg" class="absolute inset-0 w-full h-full pointer-events-none z-10" style="transform: translateZ(2px);"></svg>
               <!-- 4 Corner 360° 4K CCTV Vision Cones -->
               <div class="cctv-cone -top-2 -left-2" style="transform: translateZ(18px) rotate(95deg);"></div>
               <div class="cctv-cone -top-2 -right-2" style="transform: translateZ(18px) rotate(185deg);"></div>
@@ -783,7 +789,7 @@
               </div>
 
               <!-- Real Architectural Parking Lot: Left Entry Ramp + Aisles/Bays + Right Exit Ramp -->
-              <div class="flex items-stretch gap-2.5">
+              <div class="deck-3d-preserve flex items-stretch gap-2.5">
                 <!-- Left Vertical Entry Ramp -->
                 <div id="left-entry-ramp" class="drive-lane-bar w-9 shrink-0 rounded-lg bg-[#E9E7E0] border border-dashed border-ink/20 flex flex-col items-center justify-between py-3 font-mono text-[10px] font-bold text-emeraldWay">
                   <span>↓</span>
@@ -792,7 +798,7 @@
                 </div>
 
                 <!-- Center Parking Aisles & Bays -->
-                <div class="flex-1 flex flex-col">
+                <div class="deck-3d-preserve flex-1 flex flex-col">
                   <!-- Row A (faces down onto Upper Drive Lane) -->
                   <div id="row-A" class="grid grid-cols-6 gap-2"></div>
 
@@ -1792,7 +1798,7 @@
         activePlan: '1d',
         hourlyHours: 2,
         selectedBayId: null,
-        cam: { rx: 44, rz: -20, scale: 0.84 },
+        cam: { rx: 44, rz: -20, scale: 0.82 },
         xraySecurity: false,
         nightVault: false,
         soundEnabled: false,
@@ -2091,9 +2097,9 @@
       }
 
       function setCameraPreset(preset) {
-        if (preset === 'top') state.cam = { rx: 0, rz: 0, scale: 0.84 };
-        else if (preset === 'low') state.cam = { rx: 58, rz: -14, scale: 0.90 };
-        else state.cam = { rx: 44, rz: -20, scale: 0.84 };
+        if (preset === 'top') state.cam = { rx: 0, rz: 0, scale: 0.82 };
+        else if (preset === 'low') state.cam = { rx: 58, rz: -14, scale: 0.88 };
+        else state.cam = { rx: 44, rz: -20, scale: 0.82 };
         applyCameraTransform();
         document.querySelectorAll('.cam-btn').forEach((btn) => {
           const active = btn.dataset.cam === preset;
@@ -2167,7 +2173,7 @@
             else if (bay.tier === 'suv') borderClass = 'border-cobalt/50 bg-cobalt/[0.04]';
 
             stall.className = [
-              'bay-stall h-[80px] sm:h-[84px] rounded-lg border-[1.5px] flex flex-col items-center justify-between p-1.5 text-left',
+              'bay-stall h-[74px] sm:h-[78px] rounded-lg border-[1.5px] flex flex-col items-center justify-between p-1.5 text-left',
               borderClass,
               isAvailable ? 'is-available cursor-pointer' : 'cursor-default',
               isSelected ? 'is-selected' : '',
