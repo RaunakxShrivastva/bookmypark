@@ -536,12 +536,12 @@
   <!-- =====================================================================
        1. STICKY PRODUCTION NAVBAR
   ====================================================================== -->
-  <header id="main-nav" class="fixed top-0 inset-x-0 z-40 nav-over-hero backdrop-blur-md border-b">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+  <header id="main-nav" class="fixed top-0 inset-x-0 z-40 nav-over-hero backdrop-blur-xl border-b">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <!-- Left: Logo + Wordmark + Hub Selector -->
       <div class="flex items-center gap-3 shrink-0">
         <a href="#home" class="flex items-center gap-2.5 group">
-          <div class="w-9 h-9 bg-brand text-white rounded-lg flex items-center justify-center shadow-sm transition-transform group-hover:scale-95">
+          <div class="w-9 h-9 bg-brand text-white rounded-xl flex items-center justify-center shadow-sm transition-transform group-hover:scale-95">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <rect x="3" y="3" width="7.5" height="7.5" rx="1.5" stroke="currentColor" stroke-width="2.2"/>
               <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" fill="currentColor"/>
@@ -551,48 +551,71 @@
           </div>
           <span class="font-display font-extrabold text-lg tracking-tight">BOOKMYPARK</span>
         </a>
-        <div class="hidden xl:flex items-center pl-2 border-l border-current/20">
-          <select id="hub-selector" aria-label="Select Parking Hub" class="text-xs font-medium rounded-lg px-2.5 py-1.5 border border-current/20 bg-transparent cursor-pointer focus:outline-none">
-            <option value="Jaipur · Sitapura Hub" class="text-ink bg-white">Jaipur · Sitapura Hub</option>
-            <option value="Jaipur · Malviya Nagar" class="text-ink bg-white">Jaipur · Malviya Nagar</option>
-            <option value="Jaipur · MI Road" class="text-ink bg-white">Jaipur · MI Road</option>
-          </select>
+
+        <div class="hidden xl:flex items-center pl-3 border-l border-current/15">
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-current/15 bg-current/[0.04]">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="text-brand shrink-0"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <select id="hub-selector" aria-label="Select Parking Hub" class="text-xs font-semibold bg-transparent cursor-pointer focus:outline-none pr-1">
+              <option value="Jaipur · Sitapura Hub" class="text-ink bg-white">Sitapura Hub</option>
+              <option value="Jaipur · Malviya Nagar" class="text-ink bg-white">Malviya Nagar</option>
+              <option value="Jaipur · MI Road" class="text-ink bg-white">MI Road</option>
+            </select>
+          </div>
         </div>
       </div>
 
-      <!-- Center: Navigation Links -->
-      <nav class="hidden md:flex items-center gap-5 text-sm font-medium">
-        <a href="#book" class="opacity-80 hover:opacity-100 transition-opacity">Book Slot</a>
-        <a href="#pricing" class="opacity-80 hover:opacity-100 transition-opacity">Pricing</a>
-        <a href="#what-we-offer" class="opacity-80 hover:opacity-100 transition-opacity">What We Offer</a>
-        <a href="#gate" class="opacity-80 hover:opacity-100 transition-opacity">Gate Check-In</a>
-        <a href="#account" class="opacity-80 hover:opacity-100 transition-opacity">Account</a>
-        <a href="about.html" target="_blank" rel="noopener noreferrer" class="opacity-80 hover:opacity-100 transition-opacity">About Us</a>
-        <a href="#faq" class="opacity-80 hover:opacity-100 transition-opacity">FAQ</a>
+      <!-- Center: Glassmorphic Pill Navigation -->
+      <nav class="hidden lg:flex items-center gap-1 p-1 rounded-full border border-current/10 bg-current/[0.05] text-xs font-semibold">
+        <a href="#book" class="nav-pill-link px-3.5 py-1.5 rounded-full opacity-80 hover:opacity-100 hover:bg-current/10 transition-all">Book Slot</a>
+        <a href="#pricing" class="nav-pill-link px-3.5 py-1.5 rounded-full opacity-80 hover:opacity-100 hover:bg-current/10 transition-all">Pricing</a>
+        <a href="#what-we-offer" class="nav-pill-link px-3.5 py-1.5 rounded-full opacity-80 hover:opacity-100 hover:bg-current/10 transition-all">Services</a>
+        <a href="#gate" class="nav-pill-link px-3.5 py-1.5 rounded-full opacity-80 hover:opacity-100 hover:bg-current/10 transition-all">ANPR Gate</a>
+        <a href="about.html" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full opacity-80 hover:opacity-100 hover:bg-current/10 transition-all inline-flex items-center gap-1">
+          <span>About Us</span>
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="opacity-60"><path d="M7 17L17 7M7 7h10v10"/></svg>
+        </a>
       </nav>
 
-      <!-- Right: Sound FX + Account + My Bookings + Book Now -->
+      <!-- Right: Sound + Account + Bookings + CTA + Mobile Menu -->
       <div class="flex items-center gap-2">
-        <button id="sound-toggle-btn" type="button" title="Toggle UI Sound Effects" class="flex items-center gap-1.5 px-2.5 py-2 rounded-lg border border-current/20 hover:bg-current/5 text-xs font-semibold transition-colors" aria-label="Toggle Sound Effects">
+        <button id="sound-toggle-btn" type="button" title="Toggle UI Sound Effects" class="w-9 h-9 rounded-full border border-current/15 bg-current/[0.04] hover:bg-current/10 flex items-center justify-center text-xs transition-colors" aria-label="Toggle Sound Effects">
           <span id="sound-icon">🔇</span>
-          <span class="hidden xl:inline" id="sound-label">Sound Off</span>
+          <span class="sr-only" id="sound-label">Sound Off</span>
         </button>
 
-        <button id="nav-auth-btn" type="button" class="flex items-center gap-2 px-3 py-2 rounded-lg border border-current/20 hover:bg-current/5 text-xs font-semibold transition-colors">
-          <span id="nav-auth-avatar" class="w-4 h-4 rounded-full bg-white text-ink flex items-center justify-center text-[10px] font-bold overflow-hidden">G</span>
+        <button id="open-bookings-btn" type="button" class="flex items-center gap-2 px-3 py-2 rounded-full border border-current/15 bg-current/[0.04] hover:bg-current/10 text-xs font-semibold transition-colors">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="hidden sm:inline">Passes</span>
+          <span id="bookings-badge" class="px-1.5 py-0.5 rounded-full bg-brand text-white font-mono text-[10px] leading-none">0</span>
+        </button>
+
+        <button id="nav-auth-btn" type="button" class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-current/15 bg-current/[0.04] hover:bg-current/10 text-xs font-semibold transition-colors">
+          <span id="nav-auth-avatar" class="w-5 h-5 rounded-full bg-white text-ink flex items-center justify-center text-[10px] font-bold overflow-hidden">G</span>
           <span id="nav-auth-label" class="hidden sm:inline">Sign In</span>
         </button>
 
-        <button id="open-bookings-btn" type="button" class="flex items-center gap-2 px-3 py-2 rounded-lg border border-current/20 hover:bg-current/5 text-xs font-semibold transition-colors">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          <span class="hidden sm:inline">My Bookings</span>
-          <span id="bookings-badge" class="px-1.5 py-0.5 rounded-md bg-brand text-white font-mono text-[10px] leading-none">0</span>
-        </button>
-
-        <a href="#book" class="px-4 py-2 rounded-lg bg-brand hover:bg-brandDark text-white text-xs font-bold transition-colors shadow-sm">
-          Book Now
+        <a href="#book" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand hover:bg-brandDark text-white text-xs font-bold transition-all shadow-sm hover:shadow-md">
+          <span>Book Now</span>
+          <span aria-hidden="true">→</span>
         </a>
+
+        <!-- Mobile Menu Toggle -->
+        <button id="mobile-menu-btn" type="button" class="lg:hidden w-9 h-9 rounded-full border border-current/15 bg-current/[0.04] hover:bg-current/10 flex items-center justify-center" aria-label="Toggle Menu" aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
       </div>
+    </div>
+
+    <!-- Mobile Slide-Down Drawer -->
+    <div id="mobile-nav-menu" class="hidden lg:hidden border-t border-current/10 px-4 py-4 space-y-2 text-sm font-semibold">
+      <a href="#book" class="mobile-nav-link block px-3 py-2 rounded-xl hover:bg-current/10">Book Slot</a>
+      <a href="#pricing" class="mobile-nav-link block px-3 py-2 rounded-xl hover:bg-current/10">Pricing</a>
+      <a href="#what-we-offer" class="mobile-nav-link block px-3 py-2 rounded-xl hover:bg-current/10">Services</a>
+      <a href="#gate" class="mobile-nav-link block px-3 py-2 rounded-xl hover:bg-current/10">ANPR Gate Check-In</a>
+      <a href="#account" class="mobile-nav-link block px-3 py-2 rounded-xl hover:bg-current/10">Driver Account</a>
+      <a href="about.html" target="_blank" rel="noopener noreferrer" class="mobile-nav-link block px-3 py-2 rounded-xl hover:bg-current/10">About Us ↗</a>
+      <a href="privacy.html" target="_blank" rel="noopener noreferrer" class="mobile-nav-link block px-3 py-2 rounded-xl hover:bg-current/10">Privacy Policy ↗</a>
+      <a href="#faq" class="mobile-nav-link block px-3 py-2 rounded-xl hover:bg-current/10">FAQ</a>
     </div>
   </header>
 
@@ -1786,9 +1809,13 @@
       'use strict';
 
       /* -------------------------------------------------------------------
-         1. STICKY NAVBAR SCROLL TRANSITION
+         1. STICKY NAVBAR SCROLL TRANSITION, SCROLL-SPY & MOBILE MENU
       ------------------------------------------------------------------- */
       const mainNav = document.getElementById('main-nav');
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileNavMenu = document.getElementById('mobile-nav-menu');
+      const navPillLinks = document.querySelectorAll('.nav-pill-link');
+
       function updateNavStyle() {
         if (window.scrollY > 40) {
           mainNav.classList.remove('nav-over-hero');
@@ -1797,9 +1824,35 @@
           mainNav.classList.add('nav-over-hero');
           mainNav.classList.remove('nav-scrolled');
         }
+
+        const scrollPos = window.scrollY + 140;
+        let activeId = '';
+        ['book', 'pricing', 'what-we-offer', 'gate'].forEach((id) => {
+          const sec = document.getElementById(id);
+          if (sec && sec.offsetTop <= scrollPos) activeId = '#' + id;
+        });
+        navPillLinks.forEach((link) => {
+          const isMatch = link.getAttribute('href') === activeId;
+          link.classList.toggle('bg-current/15', isMatch);
+          link.classList.toggle('opacity-100', isMatch);
+          link.classList.toggle('opacity-80', !isMatch);
+        });
       }
       window.addEventListener('scroll', updateNavStyle, { passive: true });
       updateNavStyle();
+
+      if (mobileMenuBtn && mobileNavMenu) {
+        mobileMenuBtn.addEventListener('click', () => {
+          const isHidden = mobileNavMenu.classList.toggle('hidden');
+          mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+        });
+        mobileNavMenu.querySelectorAll('.mobile-nav-link').forEach((lnk) => {
+          lnk.addEventListener('click', () => {
+            mobileNavMenu.classList.add('hidden');
+            mobileMenuBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
 
       /* -------------------------------------------------------------------
          2. HERO 60FPS LOOPING PARKING GARAGE ANIMATION (<canvas>)
