@@ -2482,7 +2482,7 @@
               s.className = 'car-3d-stage';
               s.innerHTML = create3DCarHTML(bay.carType, bay.carColor, facingDown, false, '');
               stall.appendChild(s);
-            } else if (isSelected) {
+            } else if (isSelected && !isDrivingToBay) {
               const s = document.createElement('div');
               s.className = 'car-3d-stage';
               const anim = animateSelected ? (facingDown ? 'animate-park-bottom' : 'animate-park-top') : '';
@@ -2500,7 +2500,6 @@
                 bookingError.classList.add('hidden');
                 playSfx('select');
                 startHoldTimer();
-                renderDeck(true);
                 updateConsole();
                 animateDriveToBay(bay.id);
               });
@@ -2585,6 +2584,7 @@
       let holdInterval = null;
       let beaconBayId = null;
       let driveAnimFrame = null;
+      let isDrivingToBay = false;
 
       function stopHoldTimer() {
         if (holdInterval) { clearInterval(holdInterval); holdInterval = null; }
@@ -2621,6 +2621,8 @@
         if (!bay || !carEl || bay.floor !== state.activeFloor) return;
 
         if (driveAnimFrame) cancelAnimationFrame(driveAnimFrame);
+        isDrivingToBay = true;
+        renderDeck(false);
 
         const rampEl = document.getElementById('left-entry-ramp');
         const isUpperAisle = bay.row === 'A' || bay.row === 'B';
@@ -2681,8 +2683,10 @@
           const x = p0.x + (p1.x - p0.x) * localT;
           const y = p0.y + (p1.y - p0.y) * localT;
 
-          carEl.style.left = `${x - 22}px`;
-          carEl.style.top = `${y - 37}px`;
+          const halfW = (innerCar ? innerCar.offsetWidth : 44) / 2;
+          const halfH = (innerCar ? innerCar.offsetHeight : 74) / 2;
+          carEl.style.left = `${x - halfW}px`;
+          carEl.style.top = `${y - halfH}px`;
           if (innerCar) innerCar.style.setProperty('--rot', `${p1.rot}deg`);
 
           if (t < 1) {
@@ -2690,6 +2694,8 @@
           } else {
             carEl.classList.add('hidden');
             driveAnimFrame = null;
+            isDrivingToBay = false;
+            renderDeck(false);
           }
         }
         driveAnimFrame = requestAnimationFrame(step);
@@ -2740,7 +2746,6 @@
         bookingError.classList.add('hidden');
         playSfx('select');
         startHoldTimer();
-        renderDeck(true);
         updateConsole();
         animateDriveToBay(best.id);
 
