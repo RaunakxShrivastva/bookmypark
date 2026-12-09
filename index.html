@@ -855,26 +855,6 @@
                 </div>
               </div>
             </div>
-
-            <!-- Hover Tooltip -->
-            <div id="bay-tooltip" class="hidden fixed z-50 pointer-events-none bg-ink text-white rounded-xl p-3 shadow-xl w-56">
-              <div class="flex items-center justify-between border-b border-white/15 pb-1.5 mb-2">
-                <span id="tt-id" class="font-mono font-bold text-sm">P1 · B04</span>
-                <span id="tt-status" class="font-mono text-[10px] uppercase px-1.5 py-0.5 rounded bg-emeraldWay text-white">Open</span>
-              </div>
-              <div id="tt-plate-row" class="hidden mb-2 px-2 py-1 rounded bg-white/10 flex items-center justify-between font-mono text-[11px]">
-                <span class="text-white/70">PLATE</span>
-                <span id="tt-plate" class="font-bold text-brand">RJ-14-CX-4821</span>
-              </div>
-              <div class="grid grid-cols-2 gap-y-1 text-xs">
-                <span class="text-white/60">Category</span>
-                <span id="tt-type" class="text-right font-medium">EV 22kW</span>
-                <span class="text-white/60">Sensor Health</span>
-                <span class="text-right font-mono text-[11px] text-emerald-400">99.8% OK</span>
-                <span class="text-white/60">Rate</span>
-                <span id="tt-price" class="text-right font-mono font-bold text-white">₹129 / day</span>
-              </div>
-            </div>
           </div>
 
           <!-- Rotation & Zoom Controls -->
@@ -1580,6 +1560,26 @@
       </div>
     </div>
   </footer>
+
+  <!-- Hover Bay Detail Tooltip (placed at body root so position:fixed isn't clipped by 3D perspective) -->
+  <div id="bay-tooltip" class="hidden fixed z-50 pointer-events-none bg-ink text-white rounded-xl p-3 shadow-xl w-56">
+    <div class="flex items-center justify-between border-b border-white/15 pb-1.5 mb-2">
+      <span id="tt-id" class="font-mono font-bold text-sm">P1 · B04</span>
+      <span id="tt-status" class="font-mono text-[10px] uppercase px-1.5 py-0.5 rounded bg-emeraldWay text-white">Open</span>
+    </div>
+    <div id="tt-plate-row" class="hidden mb-2 px-2 py-1 rounded bg-white/10 flex items-center justify-between font-mono text-[11px]">
+      <span class="text-white/70">PLATE</span>
+      <span id="tt-plate" class="font-bold text-brand">RJ-14-CX-4821</span>
+    </div>
+    <div class="grid grid-cols-2 gap-y-1 text-xs">
+      <span class="text-white/60">Category</span>
+      <span id="tt-type" class="text-right font-medium">EV 22kW</span>
+      <span class="text-white/60">Sensor Health</span>
+      <span class="text-right font-mono text-[11px] text-emerald-400">99.8% OK</span>
+      <span class="text-white/60">Rate</span>
+      <span id="tt-price" class="text-right font-mono font-bold text-white">₹129 / day</span>
+    </div>
+  </div>
 
   <!-- =====================================================================
        7A-00. GOOGLE SIGN-IN / SIGN-UP MODAL
