@@ -561,12 +561,13 @@
       </div>
 
       <!-- Center: Navigation Links -->
-      <nav class="hidden md:flex items-center gap-6 text-sm font-medium">
+      <nav class="hidden md:flex items-center gap-5 text-sm font-medium">
         <a href="#book" class="opacity-80 hover:opacity-100 transition-opacity">Book Slot</a>
         <a href="#pricing" class="opacity-80 hover:opacity-100 transition-opacity">Pricing</a>
         <a href="#what-we-offer" class="opacity-80 hover:opacity-100 transition-opacity">What We Offer</a>
         <a href="#gate" class="opacity-80 hover:opacity-100 transition-opacity">Gate Check-In</a>
         <a href="#account" class="opacity-80 hover:opacity-100 transition-opacity">Account</a>
+        <a href="about.html" target="_blank" rel="noopener noreferrer" class="opacity-80 hover:opacity-100 transition-opacity">About Us</a>
         <a href="#faq" class="opacity-80 hover:opacity-100 transition-opacity">FAQ</a>
       </nav>
 
@@ -972,13 +973,28 @@
               </button>
             </div>
 
-            <!-- Hours Stepper (Visible when Hourly Flex is active) -->
-            <div id="hours-stepper-row" class="hidden mt-2.5 flex items-center justify-between px-3 py-2 rounded-xl bg-paper border border-hairline">
-              <span class="text-xs font-semibold text-ink">Duration (Hours)</span>
-              <div class="flex items-center gap-2">
-                <button id="hours-dec-btn" type="button" class="w-7 h-7 rounded-lg bg-white border border-hairline font-mono font-bold text-sm hover:bg-hairline/50">−</button>
-                <span id="hours-val" class="font-mono text-sm font-bold w-8 text-center">2h</span>
-                <button id="hours-inc-btn" type="button" class="w-7 h-7 rounded-lg bg-white border border-hairline font-mono font-bold text-sm hover:bg-hairline/50">+</button>
+            <!-- Hours & Time-Window Picker (Visible when Hourly Flex is active) -->
+            <div id="hours-stepper-row" class="hidden mt-2.5 p-3 rounded-xl bg-paper border border-hairline space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-ink">Duration (Hours)</span>
+                <div class="flex items-center gap-2">
+                  <button id="hours-dec-btn" type="button" class="w-7 h-7 rounded-lg bg-white border border-hairline font-mono font-bold text-sm hover:bg-hairline/50">−</button>
+                  <span id="hours-val" class="font-mono text-sm font-bold w-8 text-center">2h</span>
+                  <button id="hours-inc-btn" type="button" class="w-7 h-7 rounded-lg bg-white border border-hairline font-mono font-bold text-sm hover:bg-hairline/50">+</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-2 border-t border-hairline">
+                <div>
+                  <label for="hourly-from-time" class="block text-[10px] font-bold uppercase tracking-wider text-muted mb-1">From</label>
+                  <input id="hourly-from-time" type="time" value="10:00" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-hairline font-mono text-xs font-semibold text-ink focus:outline-none focus:border-ink" />
+                </div>
+                <div>
+                  <label for="hourly-to-time" class="block text-[10px] font-bold uppercase tracking-wider text-muted mb-1">To</label>
+                  <input id="hourly-to-time" type="time" value="12:00" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-hairline font-mono text-xs font-semibold text-ink focus:outline-none focus:border-ink" />
+                </div>
+              </div>
+              <div id="hourly-window-summary" class="font-mono text-[10px] text-emeraldWay font-semibold text-right">
+                10:00 → 12:00 (2h)
               </div>
             </div>
           </div>
@@ -1543,6 +1559,8 @@
             <li><a href="#what-we-offer" class="hover:text-white transition-colors">What We Offer</a></li>
             <li><a href="#gate" class="hover:text-white transition-colors">ANPR Gate Check-In</a></li>
             <li><a href="#account" class="hover:text-white transition-colors">Driver Account</a></li>
+            <li><a href="about.html" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">About Us</a></li>
+            <li><a href="privacy.html" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Privacy Policy</a></li>
             <li><a href="#faq" class="hover:text-white transition-colors">FAQ</a></li>
           </ul>
         </div>
@@ -2020,6 +2038,8 @@
         vehicleColorName: 'Signal Orange',
         activePlan: '1d',
         hourlyHours: 2,
+        hourlyFrom: '10:00',
+        hourlyTo: '12:00',
         selectedBayId: null,
         cam: { rx: 44, rz: -20, scale: 0.82 },
         xraySecurity: false,
@@ -2309,6 +2329,20 @@
          5. HELPERS & 3D CAMERA CONTROLS
       ------------------------------------------------------------------- */
       function formatINR(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
+      function addHoursToTime(hhmm, hours) {
+        const [h, m] = (hhmm || '10:00').split(':').map(Number);
+        const totalMins = (((h || 0) * 60 + (m || 0)) + hours * 60) % (24 * 60);
+        const nh = String(Math.floor(totalMins / 60)).padStart(2, '0');
+        const nm = String(totalMins % 60).padStart(2, '0');
+        return `${nh}:${nm}`;
+      }
+      function computeHoursDiff(fromStr, toStr) {
+        const [fh, fm] = (fromStr || '10:00').split(':').map(Number);
+        const [th, tm] = (toStr || '12:00').split(':').map(Number);
+        let diffMins = (th * 60 + tm) - (fh * 60 + fm);
+        if (diffMins <= 0) diffMins += 24 * 60;
+        return Math.max(1, Math.min(24, Math.ceil(diffMins / 60)));
+      }
       function addDays(dateStr, days) {
         const d = new Date(dateStr + 'T00:00:00');
         if (isNaN(d.getTime())) return '--';
@@ -2610,6 +2644,14 @@
         document.getElementById('console-perk-badge').classList.toggle('hidden', state.activePlan !== '1w');
         document.getElementById('hours-stepper-row').classList.toggle('hidden', state.activePlan !== '1h');
         document.getElementById('hours-val').textContent = `${state.hourlyHours}h`;
+        const fromEl = document.getElementById('hourly-from-time');
+        const toEl = document.getElementById('hourly-to-time');
+        const winEl = document.getElementById('hourly-window-summary');
+        if (fromEl && toEl && winEl) {
+          fromEl.value = state.hourlyFrom;
+          toEl.value = state.hourlyTo;
+          winEl.textContent = `${state.hourlyFrom} → ${state.hourlyTo} (${state.hourlyHours}h)`;
+        }
 
         const unitBase = isBike ? plan.bike : plan.car.standard;
         const basePrice = state.activePlan === '1h' ? unitBase * state.hourlyHours : unitBase;
@@ -2712,7 +2754,7 @@
         if (state.addonBollard || state.activePlan === '1w') badges.push('Barricade Lock');
 
         const startDate = startDateInput.value;
-        const endDate = state.activePlan === '1h' ? `${startDate} (+${state.hourlyHours}h)` : addDays(startDate, plan.days);
+        const endDate = state.activePlan === '1h' ? `${state.hourlyFrom} → ${state.hourlyTo} (${state.hourlyHours}h)` : addDays(startDate, plan.days);
 
         const pass = {
           ref: `BMP-${Math.floor(1000 + Math.random() * 9000)}`,
@@ -2721,7 +2763,7 @@
           floor: bay.floor,
           code: bay.code,
           tier: bay.tier,
-          planName: state.activePlan === '1h' ? `Hourly Flex (${state.hourlyHours}h)` : plan.name,
+          planName: state.activePlan === '1h' ? `Hourly Flex (${state.hourlyFrom}–${state.hourlyTo} · ${state.hourlyHours}h)` : plan.name,
           plate,
           vehicleType: state.vehicleType,
           vehicleColorHex: state.vehicleColorHex,
@@ -3111,10 +3153,24 @@
 
       document.getElementById('hours-dec-btn').addEventListener('click', () => {
         state.hourlyHours = Math.max(1, state.hourlyHours - 1);
+        state.hourlyTo = addHoursToTime(state.hourlyFrom, state.hourlyHours);
         updateConsole();
       });
       document.getElementById('hours-inc-btn').addEventListener('click', () => {
-        state.hourlyHours = Math.min(12, state.hourlyHours + 1);
+        state.hourlyHours = Math.min(24, state.hourlyHours + 1);
+        state.hourlyTo = addHoursToTime(state.hourlyFrom, state.hourlyHours);
+        updateConsole();
+      });
+      document.getElementById('hourly-from-time').addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        state.hourlyFrom = e.target.value;
+        state.hourlyTo = addHoursToTime(state.hourlyFrom, state.hourlyHours);
+        updateConsole();
+      });
+      document.getElementById('hourly-to-time').addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        state.hourlyTo = e.target.value;
+        state.hourlyHours = computeHoursDiff(state.hourlyFrom, state.hourlyTo);
         updateConsole();
       });
 
