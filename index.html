@@ -751,6 +751,7 @@
               <button type="button" data-filter="ev" class="filter-btn px-3 py-1 rounded-lg text-xs font-medium bg-white border border-hairline text-muted hover:text-ink">⚡ EV 22kW</button>
               <button type="button" data-filter="suv" class="filter-btn px-3 py-1 rounded-lg text-xs font-medium bg-white border border-hairline text-muted hover:text-ink">↔ Wide SUV</button>
               <button type="button" data-filter="lift" class="filter-btn px-3 py-1 rounded-lg text-xs font-medium bg-white border border-hairline text-muted hover:text-ink">↑ Near Lift</button>
+              <button id="best-bay-btn" type="button" class="px-3 py-1 rounded-lg text-xs font-bold bg-brand/10 border border-brand/40 text-brand hover:bg-brand hover:text-white transition-colors">✨ Best Bay</button>
             </div>
             <span id="floor-stats-readout" class="font-mono text-xs text-muted hidden sm:inline">P1: 15/24 OPEN</span>
           </div>
@@ -764,15 +765,18 @@
             <div class="absolute top-3 right-3 z-20 pointer-events-none bg-white/95 border border-hairline rounded-lg px-2.5 py-1 text-[10px] font-medium text-muted shadow-sm">
               Drag to orbit · Click any open bay
             </div>
-            <div id="route-guidance-pill" class="hidden absolute bottom-3 left-3 z-20 pointer-events-none bg-obsidian/90 text-white border border-emeraldWay/40 rounded-lg px-3 py-1.5 font-mono text-[11px] shadow-md flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emeraldWay animate-pulse"></span>
+            <div id="route-guidance-pill" class="hidden absolute bottom-3 left-3 z-20 pointer-events-auto bg-obsidian/95 text-white border border-emeraldWay/40 rounded-lg px-3 py-1.5 font-mono text-[11px] shadow-md flex items-center gap-2.5">
+              <span class="w-2 h-2 rounded-full bg-emeraldWay animate-pulse shrink-0"></span>
               <span id="route-guidance-text">Entry → Left Ramp → Upper Aisle → Bay A02</span>
+              <button id="preview-drive-btn" type="button" class="ml-1 px-2 py-0.5 rounded bg-emeraldWay hover:bg-emerald-600 text-white text-[10px] font-bold transition-colors">▶ Drive</button>
             </div>
 
             <!-- 3D Deck Slab -->
             <div id="deck-slab" class="deck-slab relative bg-[#FAF9F6] border-2 border-ink rounded-2xl p-4 sm:p-5 w-[680px] sm:w-[760px] shrink-0">
               <!-- Glowing Pathfinding Route Overlay -->
               <svg id="pathfinding-svg" class="absolute inset-0 w-full h-full pointer-events-none z-10" style="transform: translateZ(2px);"></svg>
+              <!-- Animated 3D Drive-In Vehicle Overlay -->
+              <div id="drive-preview-car" class="hidden absolute pointer-events-none z-40" style="transform-style:preserve-3d;transform:translateZ(20px);"></div>
               <!-- 4 Corner 360° 4K CCTV Vision Cones -->
               <div class="cctv-cone -top-2 -left-2" style="transform: translateZ(18px) rotate(95deg);"></div>
               <div class="cctv-cone -top-2 -right-2" style="transform: translateZ(18px) rotate(185deg);"></div>
@@ -906,12 +910,15 @@
                 <div id="sel-bay-id" class="font-mono font-bold text-2xl text-ink">P1 · B04</div>
                 <div id="sel-bay-tier" class="font-mono text-xs font-semibold text-emeraldWay">EV 22kW</div>
               </div>
-              <div class="mt-1.5 flex items-center gap-2 font-mono text-[11px] text-muted">
-                <span id="sel-bay-size">2.6×5.2m</span>
-                <span>·</span>
-                <span id="sel-bay-dist">14m to lift</span>
-                <span>·</span>
-                <span id="sel-bay-clear">2.35m</span>
+              <div class="mt-1.5 flex items-center justify-between gap-2 font-mono text-[11px] text-muted">
+                <div class="flex items-center gap-2">
+                  <span id="sel-bay-size">2.6×5.2m</span>
+                  <span>·</span>
+                  <span id="sel-bay-dist">14m to lift</span>
+                  <span>·</span>
+                  <span id="sel-bay-clear">2.35m</span>
+                </div>
+                <span id="bay-hold-timer" class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 font-bold text-[10px]">HOLD 05:00</span>
               </div>
             </div>
           </div>
@@ -925,6 +932,20 @@
               <button type="button" data-vtype="ev" class="vtype-btn py-2 rounded-xl border border-hairline bg-paper text-xs font-semibold text-muted hover:text-ink transition-colors">EV</button>
               <button type="button" data-vtype="bike" class="vtype-btn py-2 rounded-xl border border-hairline bg-paper text-xs font-semibold text-muted hover:text-ink transition-colors">Bike</button>
             </div>
+          </div>
+
+          <!-- EV 22kW Charging Estimator (shown for EV vehicle or EV bay) -->
+          <div id="ev-estimator-card" class="hidden rounded-xl bg-emeraldWay/[0.06] border border-emeraldWay/30 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emeraldWay">⚡ 22kW EV Charge Estimator</span>
+              <span id="ev-est-range" class="font-mono text-xs font-bold text-ink">+286 km</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <label for="ev-soc-slider" class="font-mono text-[10px] text-muted whitespace-nowrap">Now <strong id="ev-soc-val" class="text-ink">25%</strong></label>
+              <input id="ev-soc-slider" type="range" min="10" max="80" value="25" class="clean-slider flex-1" />
+              <span id="ev-target-soc" class="font-mono text-[10px] font-bold text-emeraldWay whitespace-nowrap">→ 91%</span>
+            </div>
+            <div id="ev-est-kwh" class="font-mono text-[10px] text-muted">+44.0 kWh added during this booking</div>
           </div>
 
           <!-- Exact 3-Tier Plan Tabs -->
@@ -2422,6 +2443,7 @@
             const isAvailable = bay.status === 'available';
             const isBooked = bay.status === 'booked';
             const isOccupied = bay.status === 'occupied';
+            const isBeacon = beaconBayId === bay.id;
 
             const stall = document.createElement('button');
             stall.type = 'button';
@@ -2435,6 +2457,7 @@
               isAvailable ? 'is-available cursor-pointer' : 'cursor-default',
               isSelected ? 'is-selected' : '',
               isBooked ? 'is-booked' : '',
+              isBeacon ? 'ring-4 ring-brand animate-pulse' : '',
               !matchesFilter(bay) ? 'is-dimmed' : ''
             ].join(' ');
 
@@ -2476,8 +2499,10 @@
                 state.selectedBayId = bay.id;
                 bookingError.classList.add('hidden');
                 playSfx('select');
+                startHoldTimer();
                 renderDeck(true);
                 updateConsole();
+                animateDriveToBay(bay.id);
               });
             }
             rowEl.appendChild(stall);
@@ -2553,6 +2578,175 @@
           const turnLabel = (bay.row === 'A' || bay.row === 'C') ? 'Turn Left' : 'Turn Right';
           pillText.textContent = `Entry Gate → Left Ramp → ${aisleName} → ${turnLabel} into ${bay.code}`;
           pill.classList.remove('hidden');
+        }
+      }
+
+      let holdSecondsLeft = 0;
+      let holdInterval = null;
+      let beaconBayId = null;
+      let driveAnimFrame = null;
+
+      function stopHoldTimer() {
+        if (holdInterval) { clearInterval(holdInterval); holdInterval = null; }
+        holdSecondsLeft = 0;
+      }
+
+      function startHoldTimer() {
+        stopHoldTimer();
+        holdSecondsLeft = 300;
+        const el = document.getElementById('bay-hold-timer');
+        const updateBadge = () => {
+          if (!el) return;
+          const m = String(Math.floor(holdSecondsLeft / 60)).padStart(2, '0');
+          const s = String(holdSecondsLeft % 60).padStart(2, '0');
+          el.textContent = `HOLD ${m}:${s}`;
+        };
+        updateBadge();
+        holdInterval = setInterval(() => {
+          holdSecondsLeft--;
+          if (holdSecondsLeft <= 0) {
+            stopHoldTimer();
+            state.selectedBayId = null;
+            renderDeck(false);
+            updateConsole();
+            return;
+          }
+          updateBadge();
+        }, 1000);
+      }
+
+      function animateDriveToBay(bayId) {
+        const bay = getBayById(bayId || state.selectedBayId);
+        const carEl = document.getElementById('drive-preview-car');
+        if (!bay || !carEl || bay.floor !== state.activeFloor) return;
+
+        if (driveAnimFrame) cancelAnimationFrame(driveAnimFrame);
+
+        const rampEl = document.getElementById('left-entry-ramp');
+        const isUpperAisle = bay.row === 'A' || bay.row === 'B';
+        const laneEl = document.getElementById(isUpperAisle ? 'upper-drive-lane' : 'lower-drive-lane');
+        const col = parseInt(bay.code.slice(1), 10) - 1;
+        const rowEl = document.getElementById(`row-${bay.row}`);
+        const targetBtn = rowEl ? rowEl.children[col] : null;
+        if (!rampEl || !laneEl || !targetBtn) return;
+
+        const rampRect = getOffsetInDeck(rampEl);
+        const laneRect = getOffsetInDeck(laneEl);
+        const bayRect = getOffsetInDeck(targetBtn);
+
+        const entryX = rampRect.x + rampRect.w / 2;
+        const entryY = Math.max(24, rampRect.y - 6);
+        const laneY = laneRect.y + laneRect.h / 2;
+        const bayX = bayRect.x + bayRect.w / 2;
+        const bayY = bayRect.y + bayRect.h / 2;
+        const endRot = (bay.row === 'A' || bay.row === 'C') ? 0 : 180;
+
+        const waypoints = [
+          { x: entryX, y: entryY, rot: 180 },
+          { x: entryX, y: laneY, rot: 180 },
+          { x: entryX + 20, y: laneY, rot: 90 },
+          { x: bayX - 18, y: laneY, rot: 90 },
+          { x: bayX, y: laneY, rot: endRot },
+          { x: bayX, y: bayY, rot: endRot }
+        ];
+
+        const segLengths = [];
+        let totalLen = 0;
+        for (let i = 0; i < waypoints.length - 1; i++) {
+          const dx = waypoints[i + 1].x - waypoints[i].x;
+          const dy = waypoints[i + 1].y - waypoints[i].y;
+          const len = Math.hypot(dx, dy) || 1;
+          segLengths.push(len);
+          totalLen += len;
+        }
+
+        carEl.innerHTML = create3DCarHTML(state.vehicleType, state.vehicleColorHex, false, false, '');
+        const innerCar = carEl.querySelector('.car-3d');
+        carEl.classList.remove('hidden');
+
+        const duration = 1250;
+        const startTime = performance.now();
+
+        function step(now) {
+          const t = Math.min(1, (now - startTime) / duration);
+          const targetDist = t * totalLen;
+          let acc = 0, segIdx = 0;
+          while (segIdx < segLengths.length - 1 && acc + segLengths[segIdx] < targetDist) {
+            acc += segLengths[segIdx];
+            segIdx++;
+          }
+          const localT = Math.min(1, (targetDist - acc) / (segLengths[segIdx] || 1));
+          const p0 = waypoints[segIdx];
+          const p1 = waypoints[segIdx + 1];
+          const x = p0.x + (p1.x - p0.x) * localT;
+          const y = p0.y + (p1.y - p0.y) * localT;
+
+          carEl.style.left = `${x - 22}px`;
+          carEl.style.top = `${y - 37}px`;
+          if (innerCar) innerCar.style.setProperty('--rot', `${p1.rot}deg`);
+
+          if (t < 1) {
+            driveAnimFrame = requestAnimationFrame(step);
+          } else {
+            carEl.classList.add('hidden');
+            driveAnimFrame = null;
+          }
+        }
+        driveAnimFrame = requestAnimationFrame(step);
+      }
+
+      function findMyCar(bayId, floor) {
+        const flBtn = document.querySelector(`.floor-btn[data-floor="${floor}"]`);
+        if (flBtn) flBtn.click();
+        beaconBayId = bayId;
+        renderDeck(false);
+        document.getElementById('book').scrollIntoView({ behavior: 'smooth' });
+        const bay = getBayById(bayId);
+        const pill = document.getElementById('route-guidance-pill');
+        const pillText = document.getElementById('route-guidance-text');
+        if (bay && pill && pillText) {
+          pillText.textContent = `📍 Your car is parked at ${bay.floor} · ${bay.code} (${bay.distance} from Lift Core)`;
+          pill.classList.remove('hidden');
+        }
+        setTimeout(() => {
+          beaconBayId = null;
+          renderDeck(false);
+        }, 4500);
+      }
+
+      function pickBestBay() {
+        const allOpen = ['P1', 'P2', 'P3'].flatMap((fl) => baysData[fl].filter((b) => b.status === 'available'));
+        if (allOpen.length === 0) return;
+
+        const scoreBay = (b) => {
+          let score = 0;
+          if (b.floor === state.activeFloor) score += 15;
+          if (state.vehicleType === 'ev' && b.tier === 'ev') score += 60;
+          if (state.vehicleType === 'suv' && b.tier === 'suv') score += 50;
+          if (state.activePlan === '1h' && (b.code.endsWith('05') || b.code.endsWith('06'))) score += 25;
+          if (b.nearLift) score += 18;
+          const distNum = parseInt(b.distance, 10) || 20;
+          score += Math.max(0, 30 - distNum);
+          return score;
+        };
+
+        allOpen.sort((a, b) => scoreBay(b) - scoreBay(a));
+        const best = allOpen[0];
+        if (best.floor !== state.activeFloor) {
+          const flBtn = document.querySelector(`.floor-btn[data-floor="${best.floor}"]`);
+          if (flBtn) flBtn.click();
+        }
+        state.selectedBayId = best.id;
+        bookingError.classList.add('hidden');
+        playSfx('select');
+        startHoldTimer();
+        renderDeck(true);
+        updateConsole();
+        animateDriveToBay(best.id);
+
+        const pillText = document.getElementById('route-guidance-text');
+        if (pillText) {
+          pillText.textContent = `✨ Best Bay for ${state.vehicleType.toUpperCase()}: ${best.floor} · ${best.code} (${best.distance})`;
         }
       }
 
@@ -2654,6 +2848,8 @@
           badge.className = 'font-mono text-[10px] font-semibold px-2 py-0.5 rounded-md bg-hairline text-muted';
         }
 
+        updateEvEstimator(bay);
+
         const washCost = state.activePlan === '1w' ? 0 : (isBike ? 99 : 299);
         const bollardCost = state.activePlan === '1w' ? 0 : (isBike ? 49 : 99);
 
@@ -2744,6 +2940,8 @@
           vehicleColorHex: state.vehicleColorHex,
           vehicleColorName: state.vehicleColorName,
           badges,
+          bollardLocked: true,
+          washStage: 0,
           pin: `${Math.floor(100 + Math.random() * 900)}-${Math.floor(100 + Math.random() * 900)}`,
           startDate, endDate, total
         };
@@ -2766,6 +2964,7 @@
         bay.carColor = pass.vehicleColorHex;
         bay.bookedPlate = pass.plate;
         state.selectedBayId = null;
+        stopHoldTimer();
 
         state.bookedPasses.unshift(pass);
         saveBookings();
@@ -2844,6 +3043,49 @@
         renderAccountUI();
       }
 
+      const WASH_STAGES = ['Scheduled', 'Waterless Wash', 'Glass Polish', 'Ready ✨'];
+
+      function updateEvEstimator(bay) {
+        const card = document.getElementById('ev-estimator-card');
+        if (!card) return;
+        const showEv = state.vehicleType === 'ev' || (bay && bay.status === 'available' && bay.tier === 'ev');
+        card.classList.toggle('hidden', !showEv);
+        if (!showEv) return;
+
+        const soc = Number(document.getElementById('ev-soc-slider').value) || 25;
+        const hours = state.activePlan === '1h' ? state.hourlyHours : state.activePlan === '1d' ? 4 : 10;
+        const packKwh = 60;
+        const maxPossibleKwh = ((100 - soc) / 100) * packKwh;
+        const kwhAdded = Math.min(maxPossibleKwh, hours * 22);
+        const targetSoc = Math.min(100, Math.round(soc + (kwhAdded / packKwh) * 100));
+        const kmAdded = Math.round(kwhAdded * 6.5);
+
+        document.getElementById('ev-soc-val').textContent = `${soc}%`;
+        document.getElementById('ev-target-soc').textContent = `→ ${targetSoc}%`;
+        document.getElementById('ev-est-range').textContent = `+${kmAdded} km`;
+        document.getElementById('ev-est-kwh').textContent = `+${kwhAdded.toFixed(1)} kWh added in ${hours}h at 22kW`;
+      }
+
+      function togglePassBollard(ref) {
+        const pass = state.bookedPasses.find((p) => p.ref === ref);
+        if (!pass) return;
+        pass.bollardLocked = pass.bollardLocked === false ? true : false;
+        saveBookings();
+        playSfx('select');
+        updateBookingsDrawer();
+        renderAccountUI();
+      }
+
+      function advancePassWash(ref) {
+        const pass = state.bookedPasses.find((p) => p.ref === ref);
+        if (!pass) return;
+        pass.washStage = ((Number(pass.washStage) || 0) + 1) % WASH_STAGES.length;
+        saveBookings();
+        playSfx('select');
+        updateBookingsDrawer();
+        renderAccountUI();
+      }
+
       function updateBookingsDrawer() {
         document.getElementById('bookings-badge').textContent = state.bookedPasses.length;
         const list = document.getElementById('bookings-list');
@@ -2858,6 +3100,9 @@
         }
         list.innerHTML = '';
         state.bookedPasses.forEach((p) => {
+          const isLocked = p.bollardLocked !== false;
+          const hasWash = (p.badges || []).includes('Eco Wash');
+          const washIdx = Number(p.washStage) || 0;
           const card = document.createElement('div');
           card.className = 'bg-white border border-hairline rounded-2xl p-4 space-y-2.5 shadow-sm';
           card.innerHTML = `
@@ -2867,20 +3112,28 @@
             </div>
             <div class="text-xs text-muted">${p.planName} · <strong class="font-mono text-ink">${p.plate}</strong></div>
             <div class="font-mono text-[11px] text-muted">${p.startDate} → ${p.endDate}</div>
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <button type="button" class="bollard-btn px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold border transition-colors ${isLocked ? 'bg-emeraldWay/10 border-emeraldWay/40 text-emeraldWay' : 'bg-amber-500/10 border-amber-500/40 text-amber-600'}">
+                ${isLocked ? '🔒 Bollard UP' : '🔓 Bollard DOWN'}
+              </button>
+              ${hasWash ? `<button type="button" class="wash-btn px-2.5 py-1 rounded-lg font-mono text-[10px] font-semibold bg-cobalt/10 border border-cobalt/30 text-cobalt">🧼 Wash: ${WASH_STAGES[washIdx]}</button>` : ''}
+            </div>
             <div class="pt-2 grid grid-cols-3 gap-1.5">
               <button type="button" class="view-btn py-1.5 rounded-lg border border-hairline bg-paper hover:bg-hairline/60 text-[11px] font-semibold text-ink">View Pass</button>
-              <button type="button" class="loc-btn py-1.5 rounded-lg bg-ink text-white text-[11px] font-semibold">Locate Bay</button>
-              <button type="button" class="rel-btn py-1.5 rounded-lg border border-danger/30 bg-danger/5 hover:bg-danger hover:text-white text-[11px] font-semibold text-danger transition-colors">Release Bay</button>
+              <button type="button" class="loc-btn py-1.5 rounded-lg bg-ink text-white text-[11px] font-semibold">📍 Find Car</button>
+              <button type="button" class="rel-btn py-1.5 rounded-lg border border-danger/30 bg-danger/5 hover:bg-danger hover:text-white text-[11px] font-semibold text-danger transition-colors">Release</button>
             </div>
           `;
+          card.querySelector('.bollard-btn').addEventListener('click', () => togglePassBollard(p.ref));
+          const washBtn = card.querySelector('.wash-btn');
+          if (washBtn) washBtn.addEventListener('click', () => advancePassWash(p.ref));
           card.querySelector('.view-btn').addEventListener('click', () => {
             document.getElementById('bookings-drawer-overlay').classList.add('hidden');
             openTicketModal(p);
           });
           card.querySelector('.loc-btn').addEventListener('click', () => {
             document.getElementById('bookings-drawer-overlay').classList.add('hidden');
-            document.querySelector(`.floor-btn[data-floor="${p.floor}"]`).click();
-            document.getElementById('book').scrollIntoView({ behavior: 'smooth' });
+            findMyCar(p.bayId, p.floor);
           });
           card.querySelector('.rel-btn').addEventListener('click', () => releaseBooking(p.ref));
           list.appendChild(card);
@@ -3178,6 +3431,10 @@
         });
       });
 
+      document.getElementById('best-bay-btn').addEventListener('click', pickBestBay);
+      document.getElementById('preview-drive-btn').addEventListener('click', () => animateDriveToBay(state.selectedBayId));
+      document.getElementById('ev-soc-slider').addEventListener('input', () => updateEvEstimator(getBayById(state.selectedBayId)));
+
       document.getElementById('sim-trigger-btn').addEventListener('click', runGateSimulation);
 
       /* FAQ Accordion Single-Open Toggle */
@@ -3384,6 +3641,9 @@
         }
         bList.innerHTML = '';
         state.bookedPasses.forEach((p) => {
+          const isLocked = p.bollardLocked !== false;
+          const hasWash = (p.badges || []).includes('Eco Wash');
+          const washIdx = Number(p.washStage) || 0;
           const item = document.createElement('div');
           item.className = 'p-3.5 rounded-xl border border-hairline bg-paper/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
           item.innerHTML = `
@@ -3395,18 +3655,24 @@
               </div>
               <div class="text-xs text-muted mt-1">${p.hub} · ${p.planName} · <strong class="font-mono text-ink">${p.plate}</strong></div>
               <div class="font-mono text-[10px] text-muted mt-0.5">${p.startDate} → ${p.endDate}</div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                <button type="button" class="acc-bollard-btn px-2 py-0.5 rounded font-mono text-[10px] font-bold border ${isLocked ? 'bg-emeraldWay/10 border-emeraldWay/40 text-emeraldWay' : 'bg-amber-500/10 border-amber-500/40 text-amber-600'}">
+                  ${isLocked ? '🔒 Bollard UP' : '🔓 Bollard DOWN'}
+                </button>
+                ${hasWash ? `<button type="button" class="acc-wash-btn px-2 py-0.5 rounded font-mono text-[10px] font-semibold bg-cobalt/10 border border-cobalt/30 text-cobalt">🧼 ${WASH_STAGES[washIdx]}</button>` : ''}
+              </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" class="acc-view-btn px-2.5 py-1.5 rounded-lg border border-hairline bg-white hover:bg-hairline/50 text-[11px] font-semibold text-ink">Pass</button>
-              <button type="button" class="acc-loc-btn px-2.5 py-1.5 rounded-lg bg-ink text-white text-[11px] font-semibold">Locate</button>
+              <button type="button" class="acc-loc-btn px-2.5 py-1.5 rounded-lg bg-ink text-white text-[11px] font-semibold">📍 Find Car</button>
               <button type="button" class="acc-rel-btn px-2.5 py-1.5 rounded-lg border border-danger/30 text-danger hover:bg-danger hover:text-white text-[11px] font-semibold transition-colors">Release</button>
             </div>
           `;
+          item.querySelector('.acc-bollard-btn').addEventListener('click', () => togglePassBollard(p.ref));
+          const accWash = item.querySelector('.acc-wash-btn');
+          if (accWash) accWash.addEventListener('click', () => advancePassWash(p.ref));
           item.querySelector('.acc-view-btn').addEventListener('click', () => openTicketModal(p));
-          item.querySelector('.acc-loc-btn').addEventListener('click', () => {
-            document.querySelector(`.floor-btn[data-floor="${p.floor}"]`).click();
-            document.getElementById('book').scrollIntoView({ behavior: 'smooth' });
-          });
+          item.querySelector('.acc-loc-btn').addEventListener('click', () => findMyCar(p.bayId, p.floor));
           item.querySelector('.acc-rel-btn').addEventListener('click', () => releaseBooking(p.ref));
           bList.appendChild(item);
         });
