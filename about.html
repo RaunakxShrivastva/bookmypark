@@ -26,7 +26,6 @@
             brand: '#FF5C00',
             brandDark: '#E04F00',
             emeraldWay: '#10B981',
-            cobalt: '#2563EB',
           },
           fontFamily: {
             sans: ['Plus Jakarta Sans', 'sans-serif'],
@@ -39,10 +38,9 @@
   </script>
 </head>
 <body class="bg-paper text-ink font-sans min-h-screen flex flex-col antialiased selection:bg-brand selection:text-white">
-  <!-- Header -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-hairline">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <a href="index.html" class="flex items-center gap-2.5 group">
+      <a href="index.html" class="flex items-center gap-2.5">
         <div class="w-9 h-9 bg-brand text-white rounded-lg flex items-center justify-center shadow-sm">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <rect x="3" y="3" width="7.5" height="7.5" rx="1.5" stroke="currentColor" stroke-width="2.2"/>
@@ -67,106 +65,60 @@
     </div>
   </header>
 
-  <main class="flex-1">
-    <!-- Hero Banner -->
-    <section class="bg-obsidian text-white py-20 border-b border-white/10">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 font-mono text-[11px] text-emerald-400 mb-5">
-          <span class="w-2 h-2 rounded-full bg-emeraldWay"></span>
-          BUILT IN JAIPUR · SMART MOBILITY INFRASTRUCTURE
-        </span>
-        <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.08]">
-          Reimagining urban parking like booking a movie seat.
-        </h1>
-        <p class="mt-6 text-base sm:text-lg text-white/75 max-w-2xl leading-relaxed">
-          BOOKMYPARK eliminates the stress of circling crowded lots. With real-time 3D bay selection, 0.4-second ANPR contactless gates, hydraulic bay barricades, and on-bay waterless eco wash, your vehicle stays protected from the moment you arrive.
-        </p>
-      </div>
-    </section>
+  <main class="flex-1 py-14">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-white border border-hairline rounded-3xl p-7 sm:p-10 shadow-sm space-y-8">
+        <div class="border-b border-hairline pb-6">
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-brand">Company &amp; Mission</span>
+          <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-ink mt-1">About BOOKMYPARK</h1>
+          <p class="text-xs font-mono text-muted mt-2">Smart 3D Parking Infrastructure · Jaipur (bookmypark.in)</p>
+        </div>
 
-    <!-- Metrics Strip -->
-    <section class="bg-white border-b border-hairline py-12">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-6">
-        <div>
-          <div class="font-mono font-extrabold text-3xl text-ink">72+</div>
-          <div class="text-xs text-muted mt-1">Smart IoT-Monitored Bays per Hub</div>
-        </div>
-        <div>
-          <div class="font-mono font-extrabold text-3xl text-brand">0.4s</div>
-          <div class="text-xs text-muted mt-1">Optical ANPR Gate Verification</div>
-        </div>
-        <div>
-          <div class="font-mono font-extrabold text-3xl text-emeraldWay">99.8%</div>
-          <div class="text-xs text-muted mt-1">Ultrasonic Bay Sensor Uptime</div>
-        </div>
-        <div>
-          <div class="font-mono font-extrabold text-3xl text-ink">24/7</div>
-          <div class="text-xs text-muted mt-1">On-Site Guards &amp; 4K AI CCTV</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Mission & Architecture -->
-    <section class="py-16">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div class="bg-white border border-hairline rounded-2xl p-7 space-y-4">
-          <span class="text-xs font-bold uppercase tracking-wider text-brand">Our Mission</span>
-          <h2 class="font-display font-bold text-2xl text-ink">Zero guesswork. Total bay security.</h2>
+        <section class="space-y-2.5">
+          <h2 class="font-display font-bold text-lg text-ink">1. Who We Are</h2>
           <p class="text-sm text-muted leading-relaxed">
-            Traditional parking lots force drivers to waste fuel and time hunting for an open spot—with no guarantee of safety or clearance. BOOKMYPARK brings cinema-style seat selection to multi-level parking decks across Jaipur's busiest commercial hubs.
+            BOOKMYPARK is Jaipur's interactive 3D smart parking platform built to make urban parking as effortless as choosing a seat in a movie theater. We combine real-time IoT bay sensors, optical ANPR gates, hydraulic floor barricades, and on-site care teams into a single unified experience.
           </p>
-          <p class="text-sm text-muted leading-relaxed">
-            Whether you drive a hatchback, wide SUV, 22kW EV, or a 2-wheeler, you see the exact stall dimensions, lift distance, and live aisle route before you even leave home.
-          </p>
-        </div>
+        </section>
 
-        <div class="bg-white border border-hairline rounded-2xl p-7 space-y-4">
-          <span class="text-xs font-bold uppercase tracking-wider text-emeraldWay">How Our Hubs Work</span>
-          <h2 class="font-display font-bold text-2xl text-ink">Hardware meets 3D software</h2>
-          <ul class="space-y-3 text-sm text-ink">
-            <li class="flex items-start gap-2.5">
-              <span class="font-mono text-xs font-bold text-brand mt-0.5">01</span>
-              <span><strong>3D Bay Reservation:</strong> Pick your floor (P1 Ground, P2 Mezzanine, P3 EV Vault) and lock your exact stall.</span>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="font-mono text-xs font-bold text-brand mt-0.5">02</span>
-              <span><strong>Contactless ANPR Entry:</strong> Drive up to Lane 01—our 60fps camera reads your plate and lifts the barrier automatically.</span>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="font-mono text-xs font-bold text-brand mt-0.5">03</span>
-              <span><strong>Hydraulic Bay Lock &amp; Care:</strong> Automated floor bollards protect your bay while our crew offers zero-runoff eco wash.</span>
-            </li>
+        <section class="space-y-2.5">
+          <h2 class="font-display font-bold text-lg text-ink">2. How BOOKMYPARK Works</h2>
+          <p class="text-sm text-muted leading-relaxed">
+            Every BOOKMYPARK hub pairs precision 3D deck software with automated physical bay hardware:
+          </p>
+          <ul class="list-disc pl-5 text-sm text-muted space-y-1.5">
+            <li><strong class="text-ink">3D Bay Selection:</strong> Switch between levels (P1 Ground, P2 Mezzanine, P3 EV Vault), inspect bay dimensions and lift distance, and lock your exact stall online.</li>
+            <li><strong class="text-ink">0.4s Contactless ANPR Entry:</strong> Drive up to Lane 01—our 60fps optical camera verifies your license plate and lifts the barrier automatically.</li>
+            <li><strong class="text-ink">Hydraulic Guard Barricades &amp; Care:</strong> Automated floor bollards protect your reserved bay from unauthorized parking, with optional zero-runoff Waterless Eco Wash right inside your stall.</li>
           </ul>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <!-- Jaipur Hubs -->
-    <section class="bg-white border-t border-hairline py-16">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="mb-8">
-          <span class="text-xs font-bold uppercase tracking-wider text-brand">Locations</span>
-          <h2 class="font-display font-extrabold text-3xl text-ink mt-1">Jaipur Smart Parking Hubs</h2>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div class="p-5 rounded-2xl border border-hairline bg-paper/60">
-            <div class="font-mono text-[10px] font-bold text-emeraldWay uppercase">Active · 24/7</div>
-            <h3 class="font-display font-bold text-lg text-ink mt-1">Sitapura Industrial Hub</h3>
-            <p class="text-xs text-muted mt-2 leading-relaxed">Direct express ground entry, 22kW EV Vault on P3, and full-bay eco wash station.</p>
-          </div>
-          <div class="p-5 rounded-2xl border border-hairline bg-paper/60">
-            <div class="font-mono text-[10px] font-bold text-emeraldWay uppercase">Active · 24/7</div>
-            <h3 class="font-display font-bold text-lg text-ink mt-1">Malviya Nagar Central</h3>
-            <p class="text-xs text-muted mt-2 leading-relaxed">Covered mezzanine levels with wide SUV stalls and dedicated 2-wheeler security zone.</p>
-          </div>
-          <div class="p-5 rounded-2xl border border-hairline bg-paper/60">
-            <div class="font-mono text-[10px] font-bold text-emeraldWay uppercase">Active · 24/7</div>
-            <h3 class="font-display font-bold text-lg text-ink mt-1">MI Road Commercial Plaza</h3>
-            <p class="text-xs text-muted mt-2 leading-relaxed">High-turnover hourly flex bays with 0.4s ANPR fast-lane entry for shoppers &amp; offices.</p>
-          </div>
-        </div>
+        <section class="space-y-2.5">
+          <h2 class="font-display font-bold text-lg text-ink">3. Infrastructure &amp; Security Standards</h2>
+          <ul class="list-disc pl-5 text-sm text-muted space-y-1.5">
+            <li><strong class="text-ink">72+ IoT-Monitored Bays per Hub:</strong> Overhead ultrasonic sensors stream live occupancy updates every 200ms with 99.8% uptime.</li>
+            <li><strong class="text-ink">24/7 Protection:</strong> Zero-blind-spot 4K AI CCTV surveillance and uniformed on-site security guards stationed on every floor.</li>
+            <li><strong class="text-ink">Dedicated Vehicle Classes:</strong> Purpose-built stalls for 2-wheelers, sedans, wide SUVs (2.8×5.4m), and 22kW EV fast-charging bays.</li>
+          </ul>
+        </section>
+
+        <section class="space-y-2.5">
+          <h2 class="font-display font-bold text-lg text-ink">4. Our Jaipur Hubs</h2>
+          <ul class="list-disc pl-5 text-sm text-muted space-y-1.5">
+            <li><strong class="text-ink">Sitapura Industrial Hub:</strong> Direct express ground entry, 22kW EV Vault on P3, and full-bay eco wash station.</li>
+            <li><strong class="text-ink">Malviya Nagar Central:</strong> Covered mezzanine levels with wide SUV stalls and dedicated 2-wheeler security zone.</li>
+            <li><strong class="text-ink">MI Road Commercial Plaza:</strong> High-turnover hourly flex bays with 0.4s ANPR fast-lane entry for shoppers and offices.</li>
+          </ul>
+        </section>
+
+        <section class="space-y-2.5">
+          <h2 class="font-display font-bold text-lg text-ink">5. Contact &amp; Control Room</h2>
+          <p class="text-sm text-muted leading-relaxed">
+            Need help with a reservation, hub partnership, or fleet parking? Reach our 24/7 Jaipur control room at <strong class="text-ink">+91 141-400-8900</strong> or email <strong class="text-ink">support@bookmypark.in</strong>. Ready to park? <a href="index.html#book" class="text-brand font-semibold hover:underline">Book your 3D bay now →</a>
+          </p>
+        </section>
       </div>
-    </section>
+    </div>
   </main>
 
   <footer class="bg-obsidian text-white/70 border-t border-white/10 py-8">
